@@ -897,6 +897,7 @@ html{background:var(--stage)}
 .ofs-stp button{width:32px;height:30px;border:0;border-radius:9px;background:var(--surface);color:var(--ink);font-size:17px;line-height:1}
 .ofs-stp span{min-width:34px;text-align:center;font-weight:650;font-size:15px}
 .aspvpill{border-radius:50%!important;padding:4px!important;gap:0!important}
+.asrow{display:flex;gap:8px;align-items:center}.asrow .asskl{margin:0}
 </style>
 </head>
 <body>
@@ -1241,7 +1242,7 @@ async function _genImage(desc,refs){
     if(!(c.model||'').trim())throw new Error('请先在 设置→生图设置 选择/填写生图模型');
     const ptxt=neg?pos+'\n\nAvoid: '+neg:pos;let r;
     if(refs.length&&!/dall-e/.test(c.model)){
-      const fd=new FormData();fd.append('model',c.model);fd.append('prompt',ptxt+"\n\nUse the provided reference image(s) so the character's face stays identical.");fd.append('size',c.size||'1024x1024');fd.append('n','1');
+      const fd=new FormData();fd.append('model',c.model);fd.append('prompt',ptxt+"\n\nUse the provided reference image(s) ONLY to keep each person's facial features and hairstyle identical. Do NOT copy the pose, clothing, hair color, camera angle, framing or background from the reference image(s); follow the text description above for all of those.");fd.append('size',c.size||'1024x1024');fd.append('n','1');
       refs.forEach((u,i)=>fd.append('image[]',dataBlob(u),'ref'+i+'.jpg'));
       r=await fetch(baseUrl(c.url,'images/edits'),{method:'POST',headers:{Authorization:'Bearer '+c.key},body:fd});
     }else{
@@ -1263,7 +1264,7 @@ async function _genImage(desc,refs){
   if(/diffusion-4/.test(c.model)){par.params_version=3;par.v4_prompt={caption:{base_caption:pos,char_captions:[]},use_coords:false,use_order:true};par.v4_negative_prompt={caption:{base_caption:neg,char_captions:[]}}}
   if(refs.length&&/diffusion-4-5/.test(c.model)){
     const rr=await Promise.all(refs.slice(0,2).map(naiRef));
-    par.director_reference_images=rr;par.director_reference_descriptions=rr.map(()=>({caption:{base_caption:'character&style',char_captions:[]},legacy_uc:false}));
+    par.director_reference_images=rr;par.director_reference_descriptions=rr.map(()=>({caption:{base_caption:'character',char_captions:[]},legacy_uc:false}));
     par.director_reference_information_extracted=rr.map(()=>1);par.director_reference_strength_values=rr.map(()=>1);par.director_reference_secondary_strength_values=rr.map(()=>0);
   }
   const r=await fetch(baseUrl(c.url,'ai/generate-image'),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+c.key,Accept:'*/*'},body:JSON.stringify({input:pos,model:c.model,action:'generate',parameters:par})});
@@ -1461,9 +1462,9 @@ function sysPrompt00(id){
 [转账:金额|备注]（你想转钱给用户时用）
 ${(!g&&c.peekInit)?'[查手机]（你想把用户的手机拿过来翻看时，单独一行写这个，要有理由，比如吃醋、起疑、好奇、想看看TA在和谁聊；用户主动说“你看我手机”“给你看手机”时，你愿意就写这一行，不愿意就像平常一样用话回应、不要写；别频繁用，用过之后一段时间内别再提）\n':''}${(!g&&c.callInit)?'[语音通话] 或 [视频通话]（你想主动给用户打电话/视频时，单独一行写这个；确实有想说话的理由时才打，不要频繁打，用户没接或拒绝后别马上再打）\n':''}[亲属卡:每月额度]（你想送用户一张亲属卡时用，只写数字）
 [位置:地名]
-${!g?'[保存图片]（你真心喜欢聊天里最近的那张图——用户发的，或你自己生成的——想存进自己的相册时，单独一行写这个；偶尔用，不要每张都存）\n':''}[图片:画面描述]（拍的是风景、食物、物品、街景、窗外、你面前看到的东西，画面里没有人时用；不要在描述里写你自己的外貌）
-[自拍:画面描述]（画面里是你自己，比如自拍、镜子里的你，会按你的外貌生成）
-[合照:画面描述]（画面里是你和用户两个人）
+${!g?'[保存图片]（你真心喜欢聊天里最近的那张图——用户发的，或你自己生成的——想存进自己的相册时，单独一行写这个；偶尔用，不要每张都存）\n':''}[图片:画面描述]（只拍了某样东西：风景、食物、物品、街景、窗外、你面前看到的东西，画面里不会出现人；描述里写清楚拍的是什么、在什么场景和背景里、光线怎样；不要写你自己的外貌）
+[自拍:画面描述]（画面里是你自己，比如自拍、镜子里的你，会按你的外貌生成；描述里写清楚姿势、穿着、拍摄角度、所在的场景和背景、光线）
+[合照:画面描述]（画面里是你和用户两个人；描述里写清楚姿势、穿着、拍摄角度、所在的场景和背景、光线）
 拍风景、食物这类图时，一定用 [图片:...]，不要用 [自拍:...]。
 [撤回]（撤回你刚发的上一条）
 [语音:你想用语音说的话]（偶尔发一条语音条，口语、简短）
@@ -1949,9 +1950,9 @@ function imgInfoPage(id){
     const P='friends.'+idxF(id);
     const blk=(cap,p,o,who)=>{
       const fc=o.face||(o.face={on:false,img:''}),nm=who==='me'?S.me.name:dn(f);
-      return `<div class="cap">${cap} · ${esc(nm)}</div><div class="card pad">${inp('外貌',p+'.look',{area:1,rows:4,ph:'发色、发型、瞳色、身材、穿搭风格……'})}</div><div class="card list">${sw('锁脸',p+'.face.on','开启后，生成含有这个人物的图片时会带上下面的参考图，让脸保持一致')}</div><div class="card pad"><div class="icrow" style="padding-top:0"><div class="refbox">${fc.img?`<img src="${fc.img}" alt="脸部参考图">`:ic('image',22)}</div><div class="grow"><b>脸部参考图</b><small>${fc.img?'已上传':'还没有上传'}，建议用清晰的正脸图</small><div class="btns" style="margin-top:6px"><button class="btn ghost sm" data-act="faceimg" data-who="${who}" data-id="${id}">${fc.img?'更换':'上传参考图'}</button>${fc.img?`<button class="btn ghost sm" data-act="facedel" data-who="${who}" data-id="${id}">移除</button>`:''}</div></div></div></div>`;
+      return `<div class="cap">${cap} · ${esc(nm)}</div><div class="card pad">${inp('外貌',p+'.look',{area:1,rows:4,ph:'五官、发型、瞳色、身材等固定的特征……'})}</div><div class="card list">${sw('锁脸',p+'.face.on')}</div><div class="card pad"><div class="icrow" style="padding-top:0"><div class="refbox">${fc.img?`<img src="${fc.img}" alt="脸部参考图">`:ic('image',22)}</div><div class="grow"><b>脸部参考图</b><small>${fc.img?'已上传':'还没有上传'}</small><div class="btns" style="margin-top:6px"><button class="btn ghost sm" data-act="faceimg" data-who="${who}" data-id="${id}">${fc.img?'更换':'上传参考图'}</button>${fc.img?`<button class="btn ghost sm" data-act="facedel" data-who="${who}" data-id="${id}">移除</button>`:''}</div></div></div></div>`;
     };
-    return{title:'生图设置',body:`<p class="note">外貌文字会自动带进提示词；开启锁脸后会再带上参考图。OpenAI 用 gpt-image 系列模型时按参考图生成；NovelAI 需要 nai-diffusion-4-5 系列模型才支持参考图。</p>${blk('角色',P,f,'char')}${blk('我','me',S.me,'me')}`};
+    return{title:'生图设置',body:`${blk('角色',P,f,'char')}${blk('我','me',S.me,'me')}`};
   };
 }
 const genSheet=()=>{
@@ -1978,7 +1979,8 @@ function imgPrompt(id,who,desc,extra){
     if(f&&f.look)parts.push(f.look);
     if(fFace)parts.push(fFace);
   }
-  /* other：只用画面描述，不加人物外貌 */
+  /* other：只用画面描述，不加人物外貌；没提到人就明确不要出现人 */
+  if(who==='other'&&!(extra||[]).length&&desc&&!/人|男生|女生|男孩|女孩|孩子|同学|朋友|情侣|行人|路人|他|她|手指|手臂|people|person|\bman\b|woman|girl|boy|face/i.test(desc))desc='只拍摄：'+desc+'，画面里没有任何人物（no humans, no people, no person, no hands）';
   (extra||[]).forEach(x=>{if(x.look)parts.push('同框的朋友「'+x.name+'」外貌：'+x.look);if(x.face&&x.face.on&&x.face.text)parts.push('「'+x.name+'」脸：'+x.face.text)});
   if(desc)parts.push(desc);
   return parts.filter(Boolean).join(', ');
@@ -4935,7 +4937,7 @@ APPFN.assist=()=>{
   const msgs=a.thread.length?`<div class="aslist">${a.thread.map(asMsgHtml).join('')}${asBusy?'<div class="asm a"><div class="ast">思考中…</div></div>':''}</div>`:`<div class="asempty"><span>${ic('spark',20)}</span>想让我帮你做点什么？</div>`;
   return{title:'小助手',left:`<button class="hb" data-act="ashist" aria-label="历史对话">${ic('menu2',22)}</button>`,right:a.thread.length?`<button class="hb" data-act="asclr" style="font-size:13px;width:auto;padding:0 8px">清空</button>`:'',cls:a.thread.length?'':'asbd0',
     body:msgs,
-    foot:`<div class="ascomp">${asAtt.length?`<div class="asatts">${asAtt.map((s,i)=>`<div class="asatt"><img src="${s}" alt=""><button data-act="asattx" data-i="${i}" aria-label="移除">${ic('x',12,2.4)}</button></div>`).join('')}</div>`:''}<button class="asskl" data-act="asskill">当前技能 · <b>${cn}</b></button><div class="asbox"><button class="asplus" data-act="asskill" aria-label="选择技能">${ic('plus',20)}</button><textarea id="asin" rows="1" placeholder="说点什么…" ${asBusy?'disabled':''}></textarea><button class="send" data-act="assend" ${asBusy?'disabled':''}>${ic('send',17)}</button></div></div>`,
+    foot:`<div class="ascomp">${asAtt.length?`<div class="asatts">${asAtt.map((s,i)=>`<div class="asatt"><img src="${s}" alt=""><button data-act="asattx" data-i="${i}" aria-label="移除">${ic('x',12,2.4)}</button></div>`).join('')}</div>`:''}<div class="asrow"><button class="asskl" data-act="asskill">当前技能 · <b>${cn}</b></button><button class="asskl" data-act="asproj">项目</button></div><div class="asbox"><button class="asplus" data-act="asskill" aria-label="选择技能">${ic('plus',20)}</button><textarea id="asin" rows="1" placeholder="说点什么…" ${asBusy?'disabled':''}></textarea><button class="send" data-act="assend" ${asBusy?'disabled':''}>${ic('send',17)}</button></div></div>`,
     mount:(el,same)=>{const bd=$('.bd',el);if(bd&&!same)bd.scrollTop=bd.scrollHeight}};
 };
 if(!APPS.some(x=>x.id==='assist'))APPS.push({id:'assist',name:'小助手',ic:'spark'});
@@ -4972,13 +4974,13 @@ function asDoSave(f,pid){
     const kk=f.kind==='th'?'th':'css',p=(S.presets[kk]||[]).find(x=>x.id===pid);
     if(p){
       if(f.kind==='th')p.th={on:true,mode:'cus',fields:f.draft.fields||'',tpl:f.draft.tpl||'',css:f.draft.css||''};
-      else{p.css={all:f.draft.css};p.bub=null;p.k=f.kind}
-      p.t=Date.now();f.pid=pid;save();toast('已覆盖「主题」的'+kn+'预设：'+p.name);return;
+      else{p.css={all:f.draft.css};p.bub=f.bub||null;p.k=f.kind}
+      p.t=Date.now();f.pid=pid;f.pidOver=true;save();toast('已覆盖「主题」的'+kn+'预设：'+p.name);return;
     }
   }
   const id=uid(),name=f.name||'小助手预设';
   if(f.kind==='th'){(S.presets.th||(S.presets.th=[])).push({id,name,th:{on:true,mode:'cus',fields:f.draft.fields||'',tpl:f.draft.tpl||'',css:f.draft.css||''},t:Date.now()})}
-  else(S.presets.css||(S.presets.css=[])).push({id,name,k:f.kind,css:{all:f.draft.css},bub:null,t:Date.now()});
+  else(S.presets.css||(S.presets.css=[])).push({id,name,k:f.kind,css:{all:f.draft.css},bub:f.bub||null,t:Date.now()});
   f.pid=id;save();toast('已保存到「主题」的'+kn+'预设：'+name);
 }
 Object.assign(A,{
@@ -4987,7 +4989,19 @@ Object.assign(A,{
   asopen:el=>{const a=AS(),h=(a.hist||[]).find(x=>x.id===el.dataset.id);if(!h)return;a.hist=a.hist.filter(x=>x!==h);asArchive();a.thread=h.thread;if(h.sk)a.sk=h.sk;asAtt=[];save();closeSheet();render()},
   asdelh:el=>{const a=AS();a.hist=(a.hist||[]).filter(x=>x.id!==el.dataset.id);save();asHistSheet()},
   assavego:el=>{const f=asFileById(el.dataset.id);if(!f)return;closeSheet();asDoSave(f,el.dataset.p||null);if(cur&&cur.id==='assist')render()},
-  asskill:()=>{const a=AS();openSheet(()=>`<div class="card list" style="margin:0 0 12px">${AS_SK.map(x=>`<button class="row" data-act="asskillset" data-v="${x[0]}"><div class="grow"><b>${x[1]}</b></div>${a.sk===x[0]?ic('check',16,2.4):''}</button>`).join('')}<button class="row" data-act="asalbum"><div class="grow"><b>添加图片</b></div>${ic('plus',16)}</button></div><div class="btns col"><button class="btn ghost" data-act="close">关闭</button></div>`)},
+  asskill:()=>{const a=AS();openSheet(()=>`<div class="card list" style="margin:0 0 12px">${AS_SK.map(x=>`<button class="row" data-act="asskillset" data-v="${x[0]}"><div class="grow"><b>${x[1]}</b></div>${a.sk===x[0]?ic('check',16,2.4):''}</button>`).join('')}<button class="row" data-act="asproj"><div class="grow"><b>项目</b></div>${ic('chev',16)}</button><button class="row" data-act="asalbum"><div class="grow"><b>添加图片</b></div>${ic('plus',16)}</button></div><div class="btns col"><button class="btn ghost" data-act="close">关闭</button></div>`)},
+  asproj:()=>{
+    const P=S.presets||{},G=[['css','线上美化',(P.css||[]).filter(p=>(p.k||'css')==='css')],['ocss','线下美化',(P.css||[]).filter(p=>p.k==='ocss')],['th','心声',P.th||[]]].filter(g=>g[2].length);
+    openSheet(()=>`<h3>项目</h3>${G.length?G.map(g=>`<div class="cap">${g[1]}</div><div class="card list" style="margin:0 0 8px">${g[2].map(p=>`<button class="row" data-act="asprojgo" data-k="${g[0]}" data-id="${p.id}"><div class="grow"><b>${esc(p.name)}</b></div>${ic('chev',16)}</button>`).join('')}</div>`).join(''):'<p class="sub">还没有保存过的预设</p>'}<div class="btns"><button class="btn ghost" data-act="close">关闭</button></div>`)},
+  asprojgo:el=>{
+    const k=el.dataset.k,P=S.presets||{},p=(k==='th'?P.th:P.css||[]).find(x=>x.id===el.dataset.id);if(!p)return;
+    let draft;
+    if(k==='th'){const t=p.th||{};draft={fields:t.fields||'',tpl:t.tpl||'',css:t.css||''}}
+    else{draft={css:String(cssAll(k==='ocss'?{ocss:JSON.parse(JSON.stringify(p.css||{}))}:{css:JSON.parse(JSON.stringify(p.css||{}))},k))}}
+    const a=AS();a.sk=k;
+    a.thread.push({id:uid(),r:'a',t:'',raw:'已载入预设「'+p.name+'」',sk:k,files:[{id:uid(),kind:k,name:p.name,draft,bub:p.bub?JSON.parse(JSON.stringify(p.bub)):null,pid:p.id,proj:true,lastPid:p.id}]});
+    save();closeSheet();render();const bd=$('.bd',cur.el);if(bd)bd.scrollTop=bd.scrollHeight;
+  },
   asskillset:el=>{AS().sk=el.dataset.v;save();closeSheet();render()},
   asalbum:()=>{
     closeSheet();
@@ -5021,7 +5035,7 @@ Object.assign(A,{
       const out=await callChat([{role:'system',content:asSys(sk)}].concat(hist,[last]),sk==='qa'?1500:6000);
       const m={id:uid(),r:'a',t:out,raw:out,sk};
       const dr=asDraftOf(sk,out);
-      if(dr){const lf0=asLast(sk),un=asUserName(text),nm=un||(lf0&&lf0.name)||((out.match(/^【名称】(.+)$/m)||[])[1]||'').trim().slice(0,16)||(AS_KIND[sk]+' '+(new Date().getMonth()+1)+'-'+new Date().getDate());m.files=[{id:uid(),kind:sk,name:nm,draft:dr,lastPid:lf0&&lf0.pid||lf0&&lf0.lastPid||''}]}
+      if(dr){const lf0=asLast(sk),un=asUserName(text),nm=un||(lf0&&lf0.name)||((out.match(/^【名称】(.+)$/m)||[])[1]||'').trim().slice(0,16)||(AS_KIND[sk]+' '+(new Date().getMonth()+1)+'-'+new Date().getDate());m.files=[{id:uid(),kind:sk,name:nm,draft:dr,bub:lf0&&lf0.bub||null,lastPid:lf0&&lf0.pid||lf0&&lf0.lastPid||''}]}
       a.thread.push(m);
     }catch(e){a.thread.pop();asAtt=im;toast('小助手出错：'+e.message);if(ta)ta.value=text}
     asBusy=false;save();
@@ -5034,8 +5048,8 @@ Object.assign(A,{
   assv:el=>{const f=asFileById(el.dataset.id);if(f){asSave(f);render()}},
   asdiff:el=>{const f=asFileById(el.dataset.id);if(f){f.open=!f.open;render()}},
   asundo:el=>{const f=asFileById(el.dataset.id);if(!f)return;
-    ask('撤销这个文件？'+(f.pid?'已保存到预设里的这一份也会一起删除。':''),'撤销',()=>{
-      if(f.pid&&S.presets){['css','th'].forEach(k=>{if(S.presets[k])S.presets[k]=S.presets[k].filter(p=>p.id!==f.pid)})}
+    const del=f.pid&&!f.proj&&!f.pidOver;ask('撤销这个文件？'+(del?'已保存到预设里的这一份也会一起删除。':''),'撤销',()=>{
+      if(del&&S.presets){['css','th'].forEach(k=>{if(S.presets[k])S.presets[k]=S.presets[k].filter(p=>p.id!==f.pid)})}
       AS().thread.forEach(m=>{if(m.files)m.files=m.files.filter(x=>x.id!==f.id)});save();closeSheet();render();
     },true)},
   ascopy:el=>{const f=asFileById(el.dataset.id);if(!f)return;const t=f.kind==='th'?`/* 字段 */\n${f.draft.fields||''}\n\n/* HTML */\n${f.draft.tpl||''}\n\n/* CSS */\n${f.draft.css||''}`:f.draft.css;
