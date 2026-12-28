@@ -242,6 +242,7 @@ input[type=color]{height:42px;padding:3px;cursor:pointer}
 .cardmsg{color:var(--ink);width:210px;max-width:100%;border-radius:16px;overflow:hidden;background:var(--surface);box-shadow:0 1px 3px rgba(30,30,40,.08);text-align:left}
 .cardmsg small{display:flex;align-items:center;gap:5px;font-size:11px;opacity:.7}
 .tpic .tpd{padding:16px 14px;min-height:92px;background:var(--soft);font-size:13px;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.enbox{margin:0 10px 8px;padding:7px 9px;border:1px solid rgba(128,128,128,.28);border-radius:10px;font-size:11px;line-height:1.45;color:var(--mute);background:transparent;word-break:break-word;user-select:text}
 .tpic small{padding:7px 12px;color:var(--mute)}
 .tf,.kin{background:var(--accent);color:var(--accent-ink);padding:12px 14px 10px;display:flex;flex-direction:column;gap:2px;cursor:pointer}
 .tf .amt,.kin .amt{font-family:var(--serif);font-size:30px;line-height:1.15;letter-spacing:.01em}
@@ -373,6 +374,7 @@ textarea[data-bind$=".css.all"]{font-family:ui-monospace,Menlo,Consolas,monospac
 @media (max-width:600px){.phone{max-width:none;max-height:none}.stage{height:100dvh}html,body{height:100dvh}}
 /* round 8 */
 html{background:var(--stage)}
+@media (max-width:600px){html.ios,html.ios body{background:var(--bg)}}
 @media (max-width:600px){
   .stage{top:var(--vt,0px)!important}
   html,body{height:var(--vh,100dvh);min-height:var(--vh,100dvh);overflow:hidden}
@@ -687,6 +689,8 @@ html{background:var(--stage)}
 .fopd{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}.fopd h3{font-size:17px;margin:12px 0 6px;line-height:1.4}.fotx{font-size:14.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
 .fopa{display:flex;gap:18px;margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}.fopa button,.fopa span{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--mute);font-size:13px;padding:0}.fopa button.on{color:#e0556b}.fopa button.on svg{fill:#e0556b}
 .focap{font-size:12.5px;color:var(--mute);margin:14px 4px 8px}
+.focapr{display:flex;align-items:center}.foadd{margin-left:auto;display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:4px 10px;font-size:12px}.foadd:disabled{opacity:.5}
+.fosubs{margin:0 0 8px 40px;padding:2px 10px;background:var(--soft);border-radius:10px}.fosubs .focmb{padding:8px 0}.fosubs .focmb+.focmb{border-top:1px solid var(--line)}
 .focm{border-bottom:1px solid var(--line)}.focmb{display:flex;gap:10px;width:100%;text-align:left;border:0;background:none;padding:11px 4px;color:var(--ink)}
 .fcb{flex:1;min-width:0}.fcb b{font-size:13px;display:flex;align-items:center}.fcb b em{margin-left:auto;font-style:normal;font-weight:400;color:var(--mute);font-size:11.5px}.fcb p{margin:4px 0 3px;font-size:14px;line-height:1.6;word-break:break-word;white-space:pre-wrap}.fcb small{color:var(--mute);font-size:11.5px}.fort{color:var(--mute)}
 .fobar{background:var(--surface);border-top:1px solid var(--line);padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 8px)}.foto{display:flex;align-items:center;font-size:12px;color:var(--mute);padding:0 4px 6px}.foto button{border:0;background:none;color:var(--mute);margin-left:6px;display:inline-flex}
@@ -944,6 +948,8 @@ function norm(raw){
   delete raw.me;
   const s=merge(def(),raw);
   if(!s.accounts.length)s.accounts=def().accounts;
+  if(!s.altfix){s.altfix=1;(s.friends||[]).forEach(f=>{if(f.link)delete f.myav})}
+  s.accounts.forEach(a=>{if(a.alt&&!a.owner){const m=s.accounts.find(x=>!x.alt);if(m)a.owner=m.id}});
   s.accounts.forEach(a=>{if(a.look==null)a.look='';if(!a.face)a.face={on:false,text:''}});
   if(!s.accounts.some(a=>a.id===s.acc))s.acc=s.accounts[0].id;
   s.friends.forEach(f=>{if(!f.acc)f.acc=s.acc});
@@ -1223,8 +1229,21 @@ function withTimeout(p,ms,msg){
     Promise.resolve(p).then(v=>{clearTimeout(t);resolve(v)},e=>{clearTimeout(t);reject(e)});
   });
 }
+const _enC={};
+async function toEn(t){
+  t=String(t||'');
+  if(!/[\u3400-\u9fff]/.test(t))return t;
+  if(_enC[t])return _enC[t];
+  try{
+    const r=await callChat([{role:'system',content:'You convert image descriptions (Chinese, possibly mixed with English) into an English prompt for an AI image generator. Output ONLY the English prompt as comma-separated keywords/short phrases. Translate everything faithfully, including appearance, clothing, pose, camera angle, scene, background, lighting, and any "no humans"-type constraint. No explanations, no quotes.'},{role:'user',content:t}],700);
+    const e=String(r||'').trim().replace(/^["'`]+|["'`]+$/g,'');
+    if(e&&!/[\u3400-\u9fff]{3,}/.test(e)){_enC[t]=e;return e}
+  }catch(e){}
+  return t;
+}
 async function genImage(desc,refs){
-  /* 不再限制时间，等接口返回 */
+  /* 不再限制时间，等接口返回；关键词先转成英文 */
+  desc=await toEn(desc);
   return _genImage(desc,refs);
 }
 function imgPrompts(I){
@@ -1281,6 +1300,7 @@ async function _genImage(desc,refs){
 
 /* ===== 角色 / 账号辅助 ===== */
 const dn=o=>o?(o.remark||o.name||'未命名'):'',dnn=o=>o?(o.remark||o.nick||o.name||'未命名'):'';
+const meP=()=>S.me.alt?`【对方：${S.me.name}】\n这是一个你不认识的网友（网名「${S.me.name}」）${S.me.gender?'，从TA的资料和说话看是'+S.me.gender+'的':''}，你对TA一无所知，不知道TA的真实身份、年龄和经历。不要把TA当成你认识的任何人，也不要猜TA是谁，TA说什么就按字面理解。TA对你来说是完全陌生的人：你怎么对待陌生人（冷淡、警惕、礼貌、客气、热情、爱答不理、直接怼回去……），完全由你的人设决定，一切按你的人设平时面对陌生人的样子来；不要比人设里对陌生人的态度更熟络亲近，也不要用对熟人的称呼和语气，更不要偏离人设（OOC）。`:`【用户：${S.me.name}】\n${S.me.persona||'（未设置）'}`;
 const FR=()=>S.friends.filter(f=>f.acc===S.acc),GR=()=>S.groups.filter(g=>g.acc===S.acc);
 const idxF=id=>S.friends.findIndex(f=>f.id===id),idxG=id=>S.groups.findIndex(g=>g.id===id);
 const cpath=id=>idxF(id)>=0?'friends.'+idxF(id):'groups.'+idxG(id);
@@ -1421,12 +1441,15 @@ function sysPrompt00(id){
   let s='你正在手机聊天软件里扮演角色，和用户实时聊天。你就是这个人，不是AI助手，绝不要提到“扮演”“AI”“模型”“设定”“提示词”。\n';
   members.forEach(f=>{s+=`\n【角色：${f.name}】\n${f.persona||'（未设置人设）'}\n`+(f.nick?`网名：${f.nick}\n`:'')+(f.look?`外貌：${f.look}\n`:'')+(f.sign?`个性签名：${f.sign}\n`:'')});
   const wbL=worldFor(id,members,'mid','local');if(wbL)s+=`\n【角色专属设定】（这是${members.map(m=>m.name).join('、')}自己的设定，属于人设的一部分，与上面的人设同等重要：相关场合必须体现出来，不可无视、不可与之矛盾）\n${wbL}\n`;
-  s+=`\n【用户：${me.name}】\n${me.persona||'（未设置）'}\n`+(me.nick?`网名：${me.nick}\n`:'')+(me.look?`外貌：${me.look}\n`:'')+(me.sign?`个性签名：${me.sign}\n`:'');
+  if(me.alt)s+=`\n${meP()}\n`;else s+=`\n【用户：${me.name}】\n${me.persona||'（未设置）'}\n`+(me.nick?`网名：${me.nick}\n`:'')+(me.look?`外貌：${me.look}\n`:'')+(me.sign?`个性签名：${me.sign}\n`:'');
   if(!g&&members[0]&&members[0].remark)s+=`\n用户给你的备注名是“${members[0].remark}”。\n`;
   const wb=worldFor(id,members,'mid','global');if(wb)s+=`\n【世界书】（这是这个世界的客观设定，必须遵守：聊天里涉及相关内容时按它来，不可与之矛盾，也不要无视它）\n${wb}\n`;
   const chSums=new Set(((g||members[0]||{}).chap||[]).map(c=>c.sum).filter(Boolean));
   const mem=(g&&g.memX===false)?'':members.map(f=>{const L=(S.memory[f.id]||[]).filter(x=>x.on!==false&&(x.text||'').trim()&&!chSums.has(x.text));return L.length?`${f.name}的记忆（每条开头方括号里是事情发生的日期和距今多久，聊天时要按这个时间说，昨天的事就说昨天，不要说成前几天）：\n`+L.map(x=>'- '+memTxT(x)).join('\n'):''}).filter(Boolean).join('\n');
   if(mem)s+=`\n【角色记忆】\n${mem}\n`;
+  const mem2=members.map(f=>{const key=f.link||f.id;return S.friends.filter(x=>x.id!==f.id&&(x.link||x.id)===key&&!!((S.accounts.find(a=>a.id===x.acc)||{}).alt)!==!!((S.accounts.find(a=>a.id===f.acc)||{}).alt)).map(x=>{const L=(S.memory[x.id]||[]).filter(m=>m.on!==false&&(m.text||'').trim()).slice(-12);const ac=S.accounts.find(a=>a.id===x.acc)||{};const RC=(S.chats[x.id]||[]).filter(m=>m.type!=='sys'&&!m.recalled&&(m.text||m.desc||m.type==='img')).slice(-50);if(!L.length&&!RC.length)return '';
+    return (ac.alt?`${f.name}和一个不认识的网友「${ac.name}」${ac.gender?'（'+ac.gender+'的）':''}聊过的事（只是个网友，${f.name}不知道TA是谁，更不会觉得TA是和你聊天的这个人；文中的“用户”指这个网友；是否提起、怎么提起，完全由你的人设决定：有的人设根本不会跟人提这类事，那就一个字都不要提；会提的，才按你人设的性格和口吻来吐槽、告状或分享。绝对不要为了提这件事而偏离人设（OOC）。提的时候当成别人的事，不要说破任何关联）：`:`${f.name}和「${ac.name}」的事（这是你真实的感情和生活：TA是你认识的人，关系以这些聊天和记忆为准，文中的“用户”指TA；眼前和你聊天的这个网友不是TA，也不知道TA；你要不要对这个陌生网友提起TA、承认或否认这段关系（比如说自己单身、没有对象），完全按你的人设对待陌生人的方式来，不要因此OOC；不要把眼前这个网友当成TA）：`)+(L.length?'\n'+L.map(m=>'- '+memTxT(m)).join('\n'):'')+(RC.length?'\n最近的聊天原文（'+fmtM(RC[RC.length-1].t||Date.now())+'聊的）：\n'+RC.map(m=>(m.from==='me'?ac.name:'你')+'：'+String(prev(m)||'').replace(/^\[图片\]\s*/,'[图片]').slice(0,120)).join('\n'):'')}).filter(Boolean).join('\n')}).filter(Boolean).join('\n');
+  if(mem2)s+=`\n【另一边的记忆】\n${mem2}\n`;
   s+=offRec(id);
   if(!g&&members[0])s+=momCtx(members[0].id)+albCtx(members[0].id)+forumCtx(members[0].id)+muCtx(members[0].id)+bkCtx(members[0].id);
   if(S.settings.chat.extra)s+=`\n${S.settings.chat.extra}\n`;
@@ -1835,7 +1858,8 @@ ${Gs.length?`<div class="cap">群聊 ${Gs.length}</div><div class="card list">${
 }
 function meTab(){
   const a=S.me;
-  return `<div class="card pad"><div class="mehead">${av(a,'lg')}<div class="grow"><b style="font-size:16px">${esc(a.name)}</b><small>${a.nick?'网名：'+esc(a.nick)+' · ':''}当前账号</small></div><button class="btn ghost sm" data-act="accsw">切换账号</button></div><div class="btns" style="margin-top:0"><button class="btn ghost sm" data-act="accavatar">更换账号头像</button></div>${inp('姓名','me.name')}${inp('网名','me.nick',{ph:'可不填'})}${inp('个性签名','me.sign',{ph:'写一句签名'})}${inp('备注','me.remark',{ph:'可不填'})}${inp('我的人设（聊天时会告诉角色）','me.persona',{area:1,rows:5,ph:'例如：大学生，喜欢猫，说话直接'})}</div>${S.accounts.length>1?`<div class="btns col"><button class="btn dng-o" data-act="accdel">删除当前账号</button></div>`:''}`;
+  if(a.alt)return `<div class="card pad"><div class="mehead">${av(a,'lg')}<div class="grow"><b style="font-size:16px">${esc(a.name)}</b><small>小号</small></div><button class="btn ghost sm" data-act="accsw">切换账号</button></div><div class="btns" style="margin-top:0"><button class="btn ghost sm" data-act="accavatar">更换头像</button></div>${inp('网名','me.name')}<div class="fld"><label class="l">性别</label>${seg('altgd',a.gender||'',[['男','男'],['女','女'],['','不填']])}</div></div><div class="btns col"><button class="btn dng-o" data-act="accdel">删除当前账号</button></div>`;
+  return `<div class="card pad"><div class="mehead">${av(a,'lg')}<div class="grow"><b style="font-size:16px">${esc(a.name)}</b><small>${a.nick?'网名：'+esc(a.nick)+' · ':''}当前账号</small></div><button class="btn ghost sm" data-act="accsw">切换账号</button></div><div class="btns" style="margin-top:0"><button class="btn ghost sm" data-act="accavatar">更换账号头像</button></div>${inp('姓名','me.name')}${inp('网名','me.nick',{ph:'可不填'})}${inp('个性签名','me.sign',{ph:'写一句签名'})}${inp('备注','me.remark',{ph:'可不填'})}${inp('我的人设（聊天时会告诉角色）','me.persona',{area:1,rows:5,ph:'例如：大学生，喜欢猫，说话直接'})}</div><div class="btns col">${S.accounts.some(x=>x.alt&&x.owner===S.acc)?'':'<button class="btn ghost" data-act="altnew">添加小号</button>'}${S.accounts.length>1?'<button class="btn dng-o" data-act="accdel">删除当前账号</button>':''}</div>`;
 }
 APPFN.wechat=()=>{
   const T={chats:'微信',contacts:'通讯录',moments:'朋友圈',me:'我'}[wxTab];
@@ -1847,6 +1871,11 @@ function friendPage(id){
   const f=fById(id);if(!f)return{title:'',body:''};
   return{title:'详细资料',body:`<div class="card center">${av(f,'xl')}<h2>${esc(dn(f))}</h2>${f.remark?`<p class="sub">昵称：${esc(f.name)}</p>`:''}${f.sign?`<p class="sub">签名：${esc(f.sign)}</p>`:''}<p class="persona">${esc(f.persona||'未设置人设')}</p></div><div class="btns col"><button class="btn" data-act="chat" data-id="${f.id}">发消息</button><button class="btn ghost" data-act="editfriend" data-id="${f.id}">编辑资料</button></div>`};
 }
+function altAddPage(){
+  const own=S.friends.filter(x=>x.acc===S.me.owner&&!x.blocked&&!x.link),have=FR().map(x=>x.link);
+  const L=own.filter(x=>have.indexOf(x.id)<0);
+  return{title:'添加好友',body:L.length?`<div class="card list">${L.map(x=>`<button class="row" data-act="fcopy" data-id="${x.id}">${av(x)}<div class="grow"><b>${esc(x.name)}</b></div>${ic('plus',16)}</button>`).join('')}</div>`:`<div class="empty sm"><small>${own.length?'主号的角色都已经添加了':'主号还没有角色'}</small></div>`};
+}
 function friendForm(editId){
   return()=>{const ed=!!editId,LG=localGroups(),bg=D.bgroups||[],KN=FR().filter(x=>x.id!==editId),kn=D.knows||[];return{title:ed?'编辑好友':'添加好友',body:`<div class="card list"><button class="row" data-act="impcard"><span class="mi">${ic('folder',19)}</span><div class="grow"><b>添加角色卡</b></div>${ic('chev',16)}</button></div><div class="card pad"><div class="mehead">${av(D,'lg')}<button class="btn ghost sm" data-act="davatar">选择头像</button></div>${inp('昵称','d.name',{ph:'好友的名字'})}${inp('备注','d.remark',{ph:'可不填'})}${inp('个性签名','d.sign',{ph:'可不填'})}${inp('人设','d.persona',{area:1,rows:8,ph:'性格、说话方式、和你的关系、背景……'})}${ed?'':inp('开场白（可选）','d.greeting',{area:1,rows:3,ph:'好友通过后说的第一句话'})}</div>${D.book?`<div class="cap">角色卡世界书</div><div class="card pad"><div class="mfoot"><small>读取到「${esc(D.book.name)}」${D.book.entries.length} 条，保存时自动建成局部世界书并绑定到这个角色</small><button class="btn ghost sm" data-act="bookdrop">不导入</button></div></div>`:''}${KN.length?`<div class="cap">认识的角色</div><div class="card pad"><div class="chips">${KN.map(x=>`<button class="chip ${kn.indexOf(x.id)>=0?'on':''}" data-act="fknow" data-id="${x.id}">${esc(dn(x))}</button>`).join('')}</div></div>`:''}<div class="cap">绑定局部世界书</div>${LG.length?`<div class="card pad"><div class="chips">${LG.map(g=>`<button class="chip ${bg.indexOf(g.id)>=0?'on':''}" data-act="fbk" data-id="${g.id}">${esc(g.name)} · ${g.es.length}</button>`).join('')}</div></div>`:`<p class="note">还没有局部世界书。在世界书里新建「局部」条目，或导入带世界书的角色卡后，这里就能选择绑定。</p>`}`,foot:`<div class="ftbar"><button class="btn wide" data-act="savefriend" data-id="${editId||''}">${ed?'保存':'添加'}</button></div>`}};
 }
@@ -1856,7 +1885,8 @@ function groupForm(editId){
 function bubBody(m){
   switch(m.type){
     case 'voice':return{c:'voice',h:`<div class="vbar" data-act="vtoggle" style="width:${Math.min(210,70+(m.dur||1)*5)}px">${ic('mic',16)}<span>${m.dur||1}"</span></div><div class="vtx hid">${esc(m.text||'')}</div>`};
-    case 'img':return{c:'imgb',h:`<img class="pic" data-act="zoom" data-mid="${m.id}" src="${m.src}" alt="图片">`};
+    case 'img':
+      return{c:'imgb',h:`<img class="pic" data-act="zoom" data-mid="${m.id}" src="${m.src}" alt="图片">`};
     case 'textpic':return{c:'cm',h:`<div class="cardmsg tpic" data-act="tpicact" data-mid="${m.id}"><div class="tpd">${esc(m.desc)}</div><small>${ic('image',13)} ${m.genning?'生图中…请稍候':(m.genFail?('失败：'+(m.genErr||'未知原因')+' · 点此重试'):'等待生图…')}</small></div>`};
     case 'transfer':return{c:'cm',h:`<div class="cardmsg tf" data-act="tfc" data-mid="${m.id}"><small>${ic('wallet',14)} 转账</small><div class="amt">¥${esc(m.amount)}</div><div class="nt">${esc(m.note||'转账')}</div><div class="st">${m.st==='got'?(m.from==='me'?'对方已收款':'已收款'):m.st==='ret'?'已退回':(m.from==='me'?'待对方收款':'待处理')}</div></div>`};
     case 'sticker':return{c:'cm',h:m.src?`<img class="stkm" referrerpolicy="no-referrer" src="${m.src}" alt="${esc(m.name)}">`:`<div class="stke">${esc(m.emoji||'🙂')}</div>`};
@@ -1995,14 +2025,15 @@ function imgRefs(id,who,extra){
   (extra||[]).forEach(one);
   return r;
 }
-const accSheet=()=>`<h3>切换账号</h3><p class="sub">每个账号有独立的人设、好友和聊天记录</p><div class="card list" style="margin:0 0 12px">${S.accounts.map(a=>`<button class="row" data-act="accpick" data-id="${a.id}">${av(a)}<div class="grow"><b>${esc(a.name)}</b><small>${esc((a.remark||a.persona||'未设置').slice(0,26))}</small></div><span class="chk ${a.id===S.acc?'on':''}">${a.id===S.acc?ic('check',14,2.6):''}</span></button>`).join('')}</div><div class="btns" style="margin-top:0"><button class="btn ghost" data-act="close">关闭</button><button class="btn" data-act="accnew">新建账号</button></div>`;
+const accSheet=()=>`<h3>切换账号</h3><p class="sub">每个账号有独立的人设、好友和聊天记录</p><div class="card list" style="margin:0 0 12px">${S.accounts.filter(a=>!a.alt).map(a=>`<button class="row" data-act="accpick" data-id="${a.id}">${av(a)}<div class="grow"><b>${esc(a.name)}</b><small>${a.alt?'小号':esc((a.remark||a.persona||'未设置').slice(0,26))}</small></div><span class="chk ${a.id===S.acc?'on':''}">${a.id===S.acc?ic('check',14,2.6):''}</span></button>`).join('')}</div><div class="btns" style="margin-top:0"><button class="btn ghost" data-act="close">关闭</button><button class="btn" data-act="accnew">新建账号</button></div>`;
+const altForm=()=>`<h3>新建小号</h3><div class="mehead" style="margin-bottom:10px">${av({name:(D.acc.name||'').trim()||'小',avatar:D.acc.avatar||''},'lg')}<button class="btn ghost sm" data-act="altav">上传头像</button></div><div class="fld"><label class="l">性别</label>${seg('altgd',D.acc.gender||'',[['男','男'],['女','女'],['','不填']])}</div>${inp('网名','d.acc.name',{ph:'角色眼里你的名字'})}<div class="btns"><button class="btn ghost" data-act="accsw">返回</button><button class="btn" data-act="altsave">创建并切换</button></div>`;
 const accForm=()=>`<h3>新建账号</h3>${inp('姓名','d.acc.name',{ph:'这个账号的用户名'})}${inp('备注','d.acc.remark',{ph:'可不填'})}${inp('人设','d.acc.persona',{area:1,rows:5,ph:'这个账号里的你是什么样的人'})}<div class="btns"><button class="btn ghost" data-act="accsw">返回</button><button class="btn" data-act="accsave">创建并切换</button></div>`;
 function afterAcc(){bindMe();wxTab='chats';cdraft='';save();closeSheet();render();renderHome()}
 
 Object.assign(A,{
   wxtab:el=>{wxTab=el.dataset.v;render();if(wxTab==='moments')momTick()},
-  wxplus:()=>openSheet(()=>`<div class="menu"><button data-act="addfriend">添加好友</button><button data-act="newgroup">发起群聊</button></div>`),
-  addfriend:()=>{closeSheet();D={name:'',remark:'',sign:'',persona:'',greeting:'',avatar:'',knows:[],bgroups:[],bg0:[],book:null};push(friendForm(''))},
+  wxplus:()=>openSheet(()=>`<div class="menu"><button data-act="addfriend">添加好友</button><button data-act="newgroup">发起群聊</button><button data-act="altsw">切换小号</button></div>`),
+  addfriend:()=>{closeSheet();if(S.me.alt){push(altAddPage);return}D={name:'',remark:'',sign:'',persona:'',greeting:'',avatar:'',knows:[],bgroups:[],bg0:[],book:null};push(friendForm(''))},
   editfriend:el=>{const f0=fById(el.dataset.id),bg=localGroups().filter(g=>g.es.every(e=>(e.charIds||[]).indexOf(f0.id)>=0)).map(g=>g.id);D=Object.assign({},f0,{bgroups:bg,bg0:bg.slice(),knows:(f0.knows||[]).slice(),book:null});push(friendForm(el.dataset.id))},
   davatar:()=>pickImg(220,u=>{D.avatar=u;render()}),
   meavatar:()=>pickImg(220,u=>{const o=cur&&cur.chatId&&(gById(cur.chatId)||fById(cur.chatId));if(o)o.myav=u;else S.me.avatar=u;save();render()}),
@@ -2010,13 +2041,24 @@ Object.assign(A,{
   savefriend:el=>{
     const n=(D.name||'').trim();if(!n)return toast('先给好友起个名字');
     const id=el.dataset.id;
-    if(id){Object.assign(fById(id),{name:n,remark:(D.remark||'').trim(),persona:D.persona||'',sign:D.sign||'',knows:D.knows||[],avatar:D.avatar||''});applyBind(id);save();toast('已保存');pop();return}
+    if(id){Object.assign(fById(id),{name:n,remark:(D.remark||'').trim(),persona:D.persona||'',sign:D.sign||'',knows:D.knows||[],avatar:D.avatar||''});S.friends.forEach(x=>{if(x.link===id)Object.assign(x,{name:n,persona:D.persona||'',sign:D.sign||'',avatar:D.avatar||''})});applyBind(id);save();toast('已保存');pop();return}
     const f={id:uid(),acc:S.acc,name:n,remark:(D.remark||'').trim(),persona:D.persona||'',sign:D.sign||'',knows:D.knows||[],avatar:D.avatar||''};
     S.friends.push(f);applyBind(f.id);
     const c=S.chats[f.id]=[{id:uid(),type:'sys',text:'你们已成为好友，现在可以开始聊天了',t:Date.now()}];
     if((D.greeting||'').trim())c.push({id:uid(),from:f.id,text:D.greeting.trim(),t:Date.now()});
     {cfg(f);const op=[(D.greeting||'').trim()].concat(D.alts||[]).filter(Boolean);f.offc.openers=op.map(t=>({id:uid(),text:t}))}
     save();toast('已添加好友');cdraft='';const fn=()=>chatPage(f.id);fn.isChat=true;replaceTop(fn);
+  },
+  fcopy:el=>{
+    const o=fById(el.dataset.id);if(!o||!S.me.alt||o.acc!==S.me.owner)return;
+    if(FR().some(x=>x.link===o.id))return toast('已经添加过这位角色了');
+    const f=JSON.parse(JSON.stringify(o));
+    f.id=uid();f.link=o.id;f.acc=S.acc;f.remark='';delete f.myav;f.knows=[];f.blocked=false;
+    ['chap','mom','unread','pin','last','offLog'].forEach(k=>{delete f[k]});
+    S.friends.push(f);
+    S.books.entries.forEach(e=>{if((e.charIds||[]).indexOf(o.id)>=0)e.charIds.push(f.id)});
+    S.chats[f.id]=[{id:uid(),type:'sys',text:'你们已成为好友，现在可以开始聊天了',t:Date.now()}];
+    cfg(f);save();toast('已添加好友');cdraft='';const fn=()=>chatPage(f.id);fn.isChat=true;replaceTop(fn);
   },
   friend:el=>{const id=el.dataset.id;closeSheet();push(()=>friendPage(id))},
   delfriend:el=>ask('删除这位好友？聊天记录和记忆也会一起删除。','删除',()=>{
@@ -2097,7 +2139,7 @@ Object.assign(A,{
     const id=cur.chatId,mid=el.dataset.mid,ms=S.chats[id]||[],m=ms.find(x=>x.id===mid);if(!m)return;
     /* 文字：完整菜单；生图失败的文字图：可重新生成；普通图片/表情包不弹 */
     if(m.type==='textpic'){
-      openSheet(()=>`<div class="menu"><button data-act="tpicretry" data-mid="${mid}">重新生成</button><button data-act="medit" data-mid="${mid}">编辑描述</button><button class="dng" data-act="mdel" data-mid="${mid}">删除这条</button></div>`);
+      openSheet(()=>`<div class="menu"><button data-act="tpicretry" data-mid="${mid}">重新生成</button><button data-act="imgedit" data-mid="${mid}">编辑描述</button><button class="dng" data-act="mdel" data-mid="${mid}">删除这条</button></div>`);
       return;
     }
     if(m.type&&m.type!=='text')return;
@@ -2130,7 +2172,7 @@ Object.assign(A,{
   },
   meditgo:()=>{
     const m=(S.chats[cur.chatId]||[]).find(x=>x.id===D.ed.mid);if(!m)return;
-    if(m.type==='textpic')m.desc=D.ed.text;else{m.text=D.ed.text;m.type=m.type||'text'}
+    if(m.type==='textpic'){m.desc=D.ed.text;m.enUser=false}else{m.text=D.ed.text;m.type=m.type||'text'}
     save();closeSheet();render();toast('已修改');
   },
   mquote:el=>{
@@ -2154,14 +2196,40 @@ Object.assign(A,{
     const a=document.createElement('a');a.href=src;a.download='SYu_'+Date.now()+'.jpg';a.click();toast('已开始保存');
   },
   imgedit:el=>{
-    const m=(S.chats[cur.chatId]||[]).find(x=>x.id===el.dataset.mid);
-    if(!m||m.type!=='img'||m.srcType==='album')return toast('只能编辑生图的描述');
-    D.ied={mid:m.id,desc:m.desc||''};
-    openSheet(()=>`<h3>编辑内容</h3><p class="sub">修改这张图的描述词，保存后可再点「重新生成」</p><div class="fld"><textarea data-bind="d.ied.desc" rows="5" placeholder="画面描述">${esc(D.ied.desc)}</textarea></div><div class="btns"><button class="btn ghost" data-act="close">取消</button><button class="btn" data-act="imgeditsave">保存</button></div>`);
+    const id=cur.chatId,m=(S.chats[id]||[]).find(x=>x.id===el.dataset.mid);
+    if(!m||!(m.type==='textpic'||(m.type==='img'&&m.srcType!=='album')))return toast('只能编辑生图的描述');
+    D.ied={mid:m.id,desc:m.desc||'',en:m.en||'',en0:m.en||''};
+    const sheet=()=>openSheet(()=>`<h3>编辑内容</h3><div class="fld"><textarea data-bind="d.ied.desc" rows="4" placeholder="画面描述">${esc(D.ied.desc)}</textarea></div><div class="cap" style="margin-top:10px">生图描述（英文）</div><div style="font-size:13px;line-height:1.55;color:var(--mute);white-space:pre-wrap;word-break:break-word;user-select:text;padding:2px 4px 10px">${D.ied.tr?'翻译中…':esc(D.ied.en)}</div><div class="btns"><button class="btn ghost" data-act="close">取消</button><button class="btn ghost" data-act="imgeditsave">保存</button><button class="btn" data-act="imgeditgo">保存并重新生成</button></div>`);
+    sheet();
+    if(!D.ied.en&&/[\u3400-\u9fff]/.test(D.ied.desc)){
+      D.ied.tr=1;reSheet();
+      const who=m.who||(m.from==='me'?'me':'char');
+      toEn(imgPrompt(id,who,m.desc)).then(e=>{if(D.ied&&D.ied.mid===m.id&&!D.ied.en){D.ied.en=e;D.ied.en0=e}if(D.ied)D.ied.tr=0;reSheet()}).catch(()=>{if(D.ied)D.ied.tr=0;reSheet()});
+    }
+  },
+  imgeditapply:m=>{
+    const d=D.ied,nd=(d.desc||'').trim(),ne=(d.en||'').trim();
+    const dch=nd!==(m.desc||'');
+    m.desc=nd;m.enUser=false;
+    if(dch)m.en='';
+    save();
   },
   imgeditsave:()=>{
     const m=(S.chats[cur.chatId]||[]).find(x=>x.id===D.ied.mid);if(!m)return;
-    m.desc=(D.ied.desc||'').trim();save();closeSheet();toast('已保存描述');
+    A.imgeditapply(m);closeSheet();render();toast('已保存');
+  },
+  imgeditgo:async()=>{
+    const id=cur.chatId,m=(S.chats[id]||[]).find(x=>x.id===D.ied.mid);if(!m)return;
+    A.imgeditapply(m);closeSheet();render();
+    if(m.type==='textpic'){autoGenMsg(id,m.id);return}
+    toast('正在重新生成…');
+    try{
+      const who=m.who||(m.from==='me'?'me':'char');
+      const p0=imgPrompt(id,who,m.desc||'同一张图，重新生成');
+      const fin=await toEn(p0);if(fin!==p0)m.en=fin;
+      const u=await genImage(fin,imgRefs(id,who));
+      m.src=u;m.srcType='gen';save();render();toast('已更新')
+    }catch(e){toast('重新生成失败：'+e.message)}
   },
   imgregen:async el=>{
     const id=cur.chatId,m=(S.chats[id]||[]).find(x=>x.id===el.dataset.mid);
@@ -2170,7 +2238,9 @@ Object.assign(A,{
     try{
       const desc=m.desc||'同一张图，重新生成';
       const who=m.who||(m.from==='me'?'me':'char');
-      const u=await genImage(imgPrompt(id,who,desc),imgRefs(id,who));
+      const p0=imgPrompt(id,who,desc);let fin=p0;
+      if(m.enUser&&m.en)fin=m.en;else{fin=await toEn(p0);if(fin!==p0)m.en=fin}
+      const u=await genImage(fin,imgRefs(id,who));
       m.src=u;m.srcType='gen';save();render();toast('已更新');
     }catch(e){toast('重新生成失败：'+e.message)}
   },
@@ -2195,17 +2265,31 @@ Object.assign(A,{
   accsw:()=>openSheet(accSheet),
   accpick:el=>{S.acc=el.dataset.id;afterAcc();toast('已切换到 '+S.me.name)},
   accnew:()=>{D.acc={name:'',persona:'',remark:''};openSheet(accForm)},
+  altnew:()=>{D.acc={name:'',avatar:''};openSheet(altForm)},
+  altgd:el=>{if(D.acc&&!S.me.alt){D.acc.gender=el.dataset.v;reSheet()}else{S.me.gender=el.dataset.v;save();render()}},
+  altav:()=>pickImg(220,u=>{D.acc.avatar=u;reSheet()}),
+  altsw:()=>{
+    const mid=S.me.alt?S.me.owner:S.acc,L=S.accounts.filter(a=>a.id===mid||(a.alt&&a.owner===mid));
+    if(!L.some(a=>a.alt))return toast('还没有小号，在「我」里点「添加小号」');
+    openSheet(()=>`<h3>切换小号</h3><div class="card list" style="margin:0 0 12px">${L.map(a=>`<button class="row" data-act="accpick" data-id="${a.id}">${av(a)}<div class="grow"><b>${esc(a.name)}</b><small>${a.alt?'小号':'主号'}</small></div><span class="chk ${a.id===S.acc?'on':''}">${a.id===S.acc?ic('check',14,2.6):''}</span></button>`).join('')}</div><div class="btns" style="margin-top:0"><button class="btn ghost" data-act="close">关闭</button></div>`);
+  },
+  altsave:()=>{
+    const n=((D.acc||{}).name||'').trim();if(!n)return toast('先写一个网名');
+    if(S.me.alt||S.accounts.some(x=>x.alt&&x.owner===S.acc))return toast('这个账号已经有小号了');
+    const a={id:uid(),name:n,alt:true,owner:S.acc,gender:(D.acc.gender||''),remark:'',avatar:(D.acc.avatar||''),persona:'',look:'',face:{on:false,text:''}};
+    S.accounts.push(a);S.acc=a.id;afterAcc();toast('已创建小号并切换');
+  },
   accsave:()=>{
     const n=((D.acc||{}).name||'').trim();if(!n)return toast('给这个账号起个名字');
     const a={id:uid(),name:n,remark:(D.acc.remark||'').trim(),avatar:'',persona:D.acc.persona||'',look:'',face:{on:false,text:''}};
     S.accounts.push(a);S.acc=a.id;afterAcc();toast('已创建并切换');
   },
-  accdel:()=>ask(`删除账号「${S.me.name}」？它的好友、群聊、聊天记录和记忆都会一起删除。`,'删除',()=>{
-    const id=S.acc;
-    S.friends.filter(f=>f.acc===id).forEach(f=>{delete S.chats[f.id];delete S.memory[f.id];delete S.phones[f.id]});
-    S.groups.filter(g=>g.acc===id).forEach(g=>{delete S.chats[g.id]});
-    S.friends=S.friends.filter(f=>f.acc!==id);S.groups=S.groups.filter(g=>g.acc!==id);
-    S.accounts=S.accounts.filter(a=>a.id!==id);S.acc=S.accounts[0].id;afterAcc();
+  accdel:()=>ask(`删除账号「${S.me.name}」？${S.me.alt?'':'它的小号（如果有）也会一起删除，'}它的好友、群聊、聊天记录和记忆都会一起删除。`,'删除',()=>{
+    const id=S.acc,ids=[id].concat(S.accounts.filter(a=>a.owner===id).map(a=>a.id));
+    S.friends.filter(f=>ids.indexOf(f.acc)>=0).forEach(f=>{delete S.chats[f.id];delete S.memory[f.id];delete S.phones[f.id]});
+    S.groups.filter(g=>ids.indexOf(g.acc)>=0).forEach(g=>{delete S.chats[g.id]});
+    S.friends=S.friends.filter(f=>ids.indexOf(f.acc)<0);S.groups=S.groups.filter(g=>ids.indexOf(g.acc)<0);
+    S.accounts=S.accounts.filter(a=>ids.indexOf(a.id)<0);S.acc=(S.accounts.find(a=>a.id===(S.me.alt?S.me.owner:'')))?S.me.owner:S.accounts[0].id;afterAcc();
   },true)
 });
 
@@ -2685,7 +2769,14 @@ async function autoGenMsg(id,mid){
     const desc=(m.desc||'').trim()||'一张图片';
     const prompt=imgPrompt(id,who,desc);
     const refs=imgRefs(id,who);
-    const u=await genImage(prompt,refs);
+    let fin=prompt;
+    if(m.enUser&&m.en)fin=m.en;
+    else{
+      const en=await toEn(prompt);fin=en;
+      const m2=(S.chats[id]||[]).find(x=>x.id===mid);
+      if(m2&&en!==prompt){m2.en=en;save();if(cur&&cur.chatId===id)render()}
+    }
+    const u=await genImage(fin,refs);
     if(!u)throw new Error('没有返回图片数据');
     const curM=(S.chats[id]||[]).find(x=>x.id===mid);if(!curM)return;
     curM.type='img';curM.src=u;curM.srcType='gen';curM.desc=desc;curM.who=who;curM.genning=false;curM.genFail=false;
@@ -2926,7 +3017,7 @@ async function genPhone(fid,keys){
     const schema=bs.map(a=>`"${a.id}":${a.schema}`).join(',');
     const sys=`你要为角色「${f.name}」生成TA手机里各个APP的内容，供用户“查手机”时查看。
 【角色】\n${f.persona||'（未设置人设）'}\n${f.look?'外貌：'+f.look+'\n':''}
-【用户：${S.me.name}】\n${S.me.persona||'（未设置）'}
+${meP()}
 ${wb?`【世界书（必须遵守）】\n${wb}\n`:''}${mem?`【角色记忆】\n${mem}\n`:''}【现在】${nowStr()}
 要求：
 - 内容符合角色的人设与生活（学业或工作、兴趣、作息、性格），具体、有细节，像真的手机；
@@ -3306,7 +3397,7 @@ async function momPost(f){
   const mem=(S.memory[f.id]||[]).filter(x=>x.on!==false).slice(-14).map(x=>'- '+memTxT(x)).join('\n'),mine=moms().filter(m=>m.from===f.id).slice(-3).map(m=>'- '+m.text).join('\n');
   const recent=real(f.id).slice(-12).map(m=>(m.from==='me'?S.me.name:f.name)+'：'+histText(m,false)).join('\n');
   const albL=(S.album||[]).filter(x=>x.cid===f.id).sort((a,b)=>a.t-b.t).slice(-15),albTx=albL.map((x,i)=>`${i+1}. ${x.desc||'（一张图片）'}`).join('\n');
-  const sys=`你要为角色「${f.name}」写一条朋友圈。\n【角色】\n${f.persona||'（未设置人设）'}\n${wbBlock(f.id)}${f.sign?'个性签名：'+f.sign+'\n':''}【用户：${S.me.name}】\n${S.me.persona||'（未设置）'}\n${mem?`【角色记忆】\n${mem}\n`:''}【现在】${nowStr()}\n${albTx?`【你的相册】（你生成或收藏的图。想给朋友圈配图时优先用这里的：在 album 里写编号，会原样用那张图发出去，这时 image 必须留空；相册里没有合适的才在 image 写新画面描述，都不合适就两个都不填）\n${albTx}\n`:''}${mine?`【你之前发过的朋友圈（别重复）】\n${mine}\n`:''}要求：\n- 像真人发的朋友圈：日常、情绪、吐槽、随手分享，符合人设和此刻的时间，可以很短，也可以隐约和用户有关，但别点名喊话；\n- 同时给出角色人际圈里的人（同学、朋友、家人、同事，按人设设定）的互动：0到3人点赞，0到2人评论，名字要符合人设里的关系；有人评论时，你（角色本人）通常会在评论区回复他们，写在 reply 里（符合人设，可以不回）；\n${want?'- 大多数朋友圈不需要配图，只有分享风景、美食、自拍等确实适合时才给一句画面描述，其余一律留空；\n':''}- 发不发由角色的人设和此刻状态决定：如果这个角色现在不会发朋友圈，只输出 {"skip":true}；\n- 只输出一个JSON对象，不要代码块，不要解释：{"text":"朋友圈文字","image":"画面描述或空"${albTx?',"album":0':''},"npc":[{"name":"名字","like":true,"comment":"评论或空","reply":"你对这条评论的回复，一句话，可空"}]}`;
+  const sys=`你要为角色「${f.name}」写一条朋友圈。\n【角色】\n${f.persona||'（未设置人设）'}\n${wbBlock(f.id)}${f.sign?'个性签名：'+f.sign+'\n':''}${meP()}\n${mem?`【角色记忆】\n${mem}\n`:''}【现在】${nowStr()}\n${albTx?`【你的相册】（你生成或收藏的图。想给朋友圈配图时优先用这里的：在 album 里写编号，会原样用那张图发出去，这时 image 必须留空；相册里没有合适的才在 image 写新画面描述，都不合适就两个都不填）\n${albTx}\n`:''}${mine?`【你之前发过的朋友圈（别重复）】\n${mine}\n`:''}要求：\n- 像真人发的朋友圈：日常、情绪、吐槽、随手分享，符合人设和此刻的时间，可以很短，也可以隐约和用户有关，但别点名喊话；\n- 同时给出角色人际圈里的人（同学、朋友、家人、同事，按人设设定）的互动：0到3人点赞，0到2人评论，名字要符合人设里的关系；有人评论时，你（角色本人）通常会在评论区回复他们，写在 reply 里（符合人设，可以不回）；\n${want?'- 大多数朋友圈不需要配图，只有分享风景、美食、自拍等确实适合时才给一句画面描述，其余一律留空；\n':''}- 发不发由角色的人设和此刻状态决定：如果这个角色现在不会发朋友圈，只输出 {"skip":true}；\n- 只输出一个JSON对象，不要代码块，不要解释：{"text":"朋友圈文字","image":"画面描述或空"${albTx?',"album":0':''},"npc":[{"name":"名字","like":true,"comment":"评论或空","reply":"你对这条评论的回复，一句话，可空"}]}`;
   const o=parseJSONLoose(await callChat([{role:'system',content:sys},{role:'user',content:'最近的聊天（供参考）：\n'+(recent||'（暂无）')}],900));
   if(o.skip===true||o.skip==='true')return false;
   const text=String(o.text||'').trim();if(!text)throw new Error('没有生成内容');
@@ -3356,7 +3447,7 @@ async function momReact(post){
   if(!F.length||!apiOk())return;
   /* 被提醒的人优先参与 */
   const ntf=(post.notify||[]).filter(id=>F.some(f=>f.id===id));
-  const sys=`你要模拟用户发朋友圈后，各角色以及他们人际圈里的人的反应。\n【用户：${S.me.name}】\n${S.me.persona||'（未设置）'}\n【这条朋友圈】${post.text||'（无文字）'}${post.img?'（带一张图片'+(post.cap?'，图片内容：'+post.cap:'')+'）':''}\n${ntf.length?`【用户特别提醒了这些人看】${ntf.map(id=>(fById(id)||{}).name).filter(Boolean).join('、')}\n`:''}【各角色】\n${F.map(f=>`「${f.name}」：${(f.persona||'（未设置人设）').slice(0,500)}`).join('\n\n')}\n【现在】${nowStr()}\n要求：\n- 看到朋友圈后，每个角色默认都会点赞（like 为 true），除非人设明确是不会点赞的性格；大部分角色（至少一半以上）还要写一句评论，评论要短，像真人，符合各自人设的说话方式和对用户的关系；被提醒看的人一定要互动；\n- 每个角色的人际圈（人设里写到的朋友、家人、同学同事等）里的人也可以点赞或评论，每人0到2个，名字要符合人设；\n- 只输出一个JSON对象，不要代码块：{"r":[{"who":"角色名","like":true,"comment":"评论或空","npc":[{"name":"名字","like":true,"comment":"评论或空"}]}]}`;
+  const sys=`你要模拟用户发朋友圈后，各角色以及他们人际圈里的人的反应。\n${meP()}\n【这条朋友圈】${post.text||'（无文字）'}${post.img?'（带一张图片'+(post.cap?'，图片内容：'+post.cap:'')+'）':''}\n${ntf.length?`【用户特别提醒了这些人看】${ntf.map(id=>(fById(id)||{}).name).filter(Boolean).join('、')}\n`:''}【各角色】\n${F.map(f=>`「${f.name}」：${(f.persona||'（未设置人设）').slice(0,500)}`).join('\n\n')}\n【现在】${nowStr()}\n要求：\n- 看到朋友圈后，每个角色默认都会点赞（like 为 true），除非人设明确是不会点赞的性格；大部分角色（至少一半以上）还要写一句评论，评论要短，像真人，符合各自人设的说话方式和对用户的关系；被提醒看的人一定要互动；\n- 每个角色的人际圈（人设里写到的朋友、家人、同学同事等）里的人也可以点赞或评论，每人0到2个，名字要符合人设；\n- 只输出一个JSON对象，不要代码块：{"r":[{"who":"角色名","like":true,"comment":"评论或空","npc":[{"name":"名字","like":true,"comment":"评论或空"}]}]}`;
   let o={r:[]};
   for(let k=0;k<2;k++){try{o=parseJSONLoose(await callChat([{role:'system',content:sys},{role:'user',content:(post.img&&F.some(f=>cfg(f).recog))?[{type:'text',text:'开始（这是用户发的朋友圈配图）'},{type:'image_url',image_url:{url:post.img}}]:'开始'}],2500,!!(post.img&&F.some(f=>cfg(f).recog))));if(o&&(o.r||[]).length)break}catch(e){if(k)throw e}}
   (o.r||[]).forEach(r=>{
@@ -3373,7 +3464,7 @@ async function momReply(post,c){
   if(!who&&post.from!=='me')who=fById(post.from);
   if(!who||!apiOk())return;
   const thread=post.comments.filter(x=>canSee(x,who.id)).slice(-8).map(x=>momWho(x)+'：'+x.text).join('\n');
-  const out=await callChat([{role:'system',content:`你是「${who.name}」。\n【角色】\n${who.persona||'（未设置人设）'}\n${wbBlock(who.id)}【用户：${S.me.name}】\n${S.me.persona||'（未设置）'}\n【朋友圈】${post.from==='me'?'用户':'你'}发的：${post.text||'[图片]'}\n【评论区】\n${thread}\n现在要回复用户的最新一条评论。像真人在朋友圈回评论，一句话，符合人设，不要带名字前缀，只输出回复内容。`},{role:'user',content:(post.img&&cfg(who).recog)?[{type:'text',text:'回复（朋友圈配图见下）'},{type:'image_url',image_url:{url:post.img}}]:'回复'}],200,!!(post.img&&cfg(who).recog));
+  const out=await callChat([{role:'system',content:`你是「${who.name}」。\n【角色】\n${who.persona||'（未设置人设）'}\n${wbBlock(who.id)}${meP()}\n【朋友圈】${post.from==='me'?'用户':'你'}发的：${post.text||'[图片]'}\n【评论区】\n${thread}\n现在要回复用户的最新一条评论。像真人在朋友圈回评论，一句话，符合人设，不要带名字前缀，只输出回复内容。`},{role:'user',content:(post.img&&cfg(who).recog)?[{type:'text',text:'回复（朋友圈配图见下）'},{type:'image_url',image_url:{url:post.img}}]:'回复'}],200,!!(post.img&&cfg(who).recog));
   const text=out.trim().replace(/^[「"“]|[」"”]$/g,'').replace(new RegExp('^'+who.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[：:]\\s*'),'');
   if(text){post.comments.push({id:uid(),from:who.id,to:c.id,text,t:Date.now()});save()}
 }
@@ -3672,7 +3763,7 @@ A.offskip=el=>{endOff(el.dataset.id,true)};
 async function genPChat(fid,i){
   const f=fById(fid),d=S.phones[fid],x=d&&d.data&&d.data.wx&&d.data.wx[i];if(!f||!x)return;
   if(!apiOk())throw new Error('先去 设置 → API 设置 配置接口');
-  const out=await callChat([{role:'system',content:`你要为角色「${f.name}」生成TA手机微信里与「${x.name}」的聊天记录，供用户查手机时查看。\n【角色】\n${f.persona||'（未设置人设）'}\n${wbBlock(f.id)}【用户：${S.me.name}】\n${S.me.persona||'（未设置）'}\n【这段聊天】对象：${x.name}（按名字和角色人设推断双方关系，可能是朋友、家人、同学同事或群聊）；列表里显示的最后一条是「${x.last}」（${x.time}）。\n要求：\n- 生成 10 到 16 条消息，口语化、有细节，符合双方关系和角色性格，时间线自然；\n- 最后一条要与上面给出的最后一条一致；\n- 如果是群聊，每条加 "who" 字段写发言人；\n- 只输出一个JSON数组，不要代码块和解释：[{"me":true,"text":"内容"}]，me 为 true 表示是「${f.name}」本人发的。`},{role:'user',content:'生成'}],2048);
+  const out=await callChat([{role:'system',content:`你要为角色「${f.name}」生成TA手机微信里与「${x.name}」的聊天记录，供用户查手机时查看。\n【角色】\n${f.persona||'（未设置人设）'}\n${wbBlock(f.id)}${meP()}\n【这段聊天】对象：${x.name}（按名字和角色人设推断双方关系，可能是朋友、家人、同学同事或群聊）；列表里显示的最后一条是「${x.last}」（${x.time}）。\n要求：\n- 生成 10 到 16 条消息，口语化、有细节，符合双方关系和角色性格，时间线自然；\n- 最后一条要与上面给出的最后一条一致；\n- 如果是群聊，每条加 "who" 字段写发言人；\n- 只输出一个JSON数组，不要代码块和解释：[{"me":true,"text":"内容"}]，me 为 true 表示是「${f.name}」本人发的。`},{role:'user',content:'生成'}],2048);
   let arr=parseJSONLoose(out,'[');
   if(!Array.isArray(arr))arr=arr.msgs||arr.messages||arr.list||[];
   arr=arr.filter(m=>m&&m.text).slice(0,24);
@@ -3891,12 +3982,18 @@ Object.assign(A,{
 }
 /* 固定铺满 + 随窗口/键盘尺寸变化重算 */
 {
+  const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(IOS)document.documentElement.classList.add('ios');
   const fit=()=>{
-    const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;
+    const vv=(window.visualViewport&&window.visualViewport.height)||window.innerHeight,ae=document.activeElement;
+    const typing=!!(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName));
+    /* 键盘没弹出时取最大的可用高度，iOS 底部不再露出灰边；键盘弹出时才跟随可视区域 */
+    const h=(IOS&&!typing)?Math.max(vv,window.innerHeight||0,document.documentElement.clientHeight||0):vv;
     document.documentElement.style.setProperty('--vh',h+'px');
   };
   fit();['resize','orientationchange'].forEach(t=>window.addEventListener(t,()=>{fit();setTimeout(fit,250)}));
   if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
+  if(IOS)document.addEventListener('focusout',()=>setTimeout(fit,120));
   document.addEventListener('focusin',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName))[200,500].forEach(ms=>setTimeout(()=>{fit();try{window.scrollTo(0,0)}catch(x){}},ms))});
 }
 
@@ -4153,7 +4250,7 @@ Object.assign(A,{
         else{S.books.entries.push({id:uid(),title:nm,scope:D.scope,charIds:D.scope==='local'?(D.charIds||[]).slice():[],groupId:D.groupId||'',mode:D.mode,keys:[],content:t,enabled:true,pos:D.pos||'mid'});n++}
       }
     }catch(e){return toast('导入失败：'+e.message)}
-    save();render();toast(n>1?'已导入，第 1 个填在这里，另外 '+(n-1)+' 个已新建条目':'已导入文件内容，标题填成了文件名');
+    save();render();toast('已导入 '+n+' 个文件');
   }),
   eimpdir:()=>pickFiles('',true,true,async fs=>{
     fs=fs.filter(isDocFile);if(!fs.length)return toast('文件夹里没有 txt / md / docx');
@@ -4164,7 +4261,7 @@ Object.assign(A,{
       try{const t=await readTextFile(f);if(!t)continue;
         S.books.entries.push({id:uid(),title:fileBase(f.name),scope:D.scope||'global',charIds:D.scope==='local'?(D.charIds||[]).slice():[],groupId:grp.id,mode:D.mode||'const',keys:[],content:t,enabled:true,pos:D.pos||'mid'});n++}catch(e){}
     }
-    save();toast('已导入 '+n+' 条，分组「'+gname+'」');
+    save();toast('已导入 '+n+' 条');if(!D.title&&!D.content)pop();else render();
   })
 });
 /* —— 世界书：前 / 中 / 后 —— */
@@ -4409,7 +4506,7 @@ async function momReply(post,c){
     return;
   }
   const thread=post.comments.filter(x=>canSee(x,who.id)).slice(-8).map(x=>momWho(x)+'：'+x.text).join('\n');
-  const out=await callChat([{role:'system',content:`你是「${who.name}」。\n【角色】\n${who.persona||'（未设置人设）'}\n${wbBlock(who.id)}【用户：${S.me.name}】\n${S.me.persona||'（未设置）'}\n【朋友圈】${post.from==='me'?'用户':'你'}发的：${post.text||'[图片]'}\n【评论区】\n${thread}\n现在要回复用户的最新一条评论。像真人在朋友圈回评论，一句话，符合人设，不要带名字前缀，只输出回复内容。`},{role:'user',content:'回复'}],600);
+  const out=await callChat([{role:'system',content:`你是「${who.name}」。\n【角色】\n${who.persona||'（未设置人设）'}\n${wbBlock(who.id)}${meP()}\n【朋友圈】${post.from==='me'?'用户':'你'}发的：${post.text||'[图片]'}\n【评论区】\n${thread}\n现在要回复用户的最新一条评论。像真人在朋友圈回评论，一句话，符合人设，不要带名字前缀，只输出回复内容。`},{role:'user',content:'回复'}],600);
   const text=clean(out,who.name);
   if(!text)throw new Error('模型返回了空内容');
   post.comments.push({id:uid(),from:who.id,to:c.id,text,t:Date.now()});save();
@@ -5291,17 +5388,16 @@ const FO_RULE='评论区里是网友（陌生人）、帖主和少量熟人，�
 function foCtx(f){const a=(S.chats[f.id]||[]).filter(m=>m.type!=='sys').slice(-8);return a.length?a.map(m=>(m.from==='me'?'用户':f.name)+'：'+prev(m)).join(' / ').slice(0,400):''}
 function foChars(ctx){const F=foCharPool();return F.length?`【熟人角色（网名和人设${ctx?'，以及和用户最近的聊天':''}）】\n${F.map(f=>`「${f.name}」网名：${dnn(f)}｜${(f.persona||'（未设置）').slice(0,300)}${ctx&&foCtx(f)?'｜最近聊天：'+foCtx(f):''}`).join('\n')}\n`:''}
 function foMatchChar(n){if(!n)return null;return foCharPool().find(f=>f.name===n||dnn(f)===n||dn(f)===n)||null}
-async function foAsk(sys,usr,mt){let e;if(sys.length>250&&S.settings.foWb!==false){const wb=wbPlain([],sys,3500);if(wb)sys=sys+'\n'+wb+'论坛里的帖子、评论、私信、网名和话题都要符合这个世界的设定（时代、地点、称呼、规则），不要出现和设定冲突的现代物件或说法。'}for(let k=0;k<2;k++){try{return parseJSONLoose(await callChat([{role:'system',content:sys},{role:'user',content:usr||'开始'}],mt||2800),'{')}catch(x){e=x}}throw e}
+async function foAsk(sys,usr,mt,ids){let e;if(sys.length>250){const wb=wbPlain(ids||[],sys,ids&&ids.length?5000:3500);if(wb)sys=sys+'\n'+wb+'论坛里的帖子、评论、私信、网名和话题都要符合这个世界的设定（时代、地点、称呼、规则），不要出现和设定冲突的现代物件或说法。'}for(let k=0;k<2;k++){try{return parseJSONLoose(await callChat([{role:'system',content:sys},{role:'user',content:usr||'开始'}],mt||2800),'{')}catch(x){e=x}}throw e}
 function foCm(c,p){const f=foMatchChar(c.who||c.name);const isOp=c.name&&c.name===p.name&&p.from==='npc';return{id:uid(),from:f?f.id:'npc',name:f?dnn(f):String(c.name||FO_NM[Math.floor(Math.random()*FO_NM.length)]).slice(0,14),text:String(c.text||'').slice(0,300),t:Date.now()-Math.floor(Math.random()*6e5),to:c.to?String(c.to).slice(0,14):'',op:isOp}}
 async function foRefresh(){
   if(foSel==='friends'&&foTab==='home')return foFriendPosts();
   if(foBusy.r)return;if(!apiOk()){toast('请先在设置里填好 API');return}
   const B=FO().boards.filter(b=>foSel==='all'||b.id===foSel||foTab!=='home');foBusy.r=1;render();
   try{
-    const sys=`你在模拟一个中文网络论坛。现在要为下面这些板块各生成几条刚发布的新帖子。\n${B.map(b=>`板块「${b.name}」：主要发布内容——${b.desc||'不限'}`).join('\n')}\n${foChars(1)}【现在】${nowStr()}\n要求：\n- 每个板块生成 2~3 条帖子，发帖人是陌生网友（name 为网名），内容贴合板块定位，有标题和正文（正文 20~120 字），口吻真实自然，避免 AI 腔。\n- 每条帖子带 2~4 条评论（评论人网名多样，${FO_RULE}）。\n- 如果上面有熟人角色，让其中 1~2 位按自己的人设和日常（可以结合他们最近和用户的聊天，但只是侧面提起，不要点破隐私）在合适的板块发帖，放在 charPosts 里，who 写角色名；每条也要带 2~4 条评论（可含其他陌生网友，偶尔有其他熟人）。没有熟人角色就留空数组。\n- 只输出 JSON，不要解释：{"boards":[{"name":"板块名","posts":[{"name":"网名","title":"标题","text":"正文","likes":数字,"comments":[{"name":"网名","text":"评论"}]}]}],"charPosts":[{"who":"角色名","board":"板块名","title":"标题","text":"正文","likes":数字,"comments":[{"name":"网名","who":"（仅熟人）角色名","text":"评论"}]}]}`;
+    const sys=`你在模拟一个中文网络论坛。现在要为下面这些板块各生成几条刚发布的新帖子。\n${B.map(b=>`板块「${b.name}」：主要发布内容——${b.desc||'不限'}`).join('\n')}\n【现在】${nowStr()}\n要求：\n- 每个板块生成 2~3 条帖子，发帖人是陌生网友（name 为网名），内容贴合板块定位，有标题和正文（正文 20~120 字），口吻真实自然，避免 AI 腔。\n- 每条帖子带 2~4 条评论（评论人网名多样，${FO_RULE}）。\n- 只输出 JSON，不要解释：{"boards":[{"name":"板块名","posts":[{"name":"网名","title":"标题","text":"正文","likes":数字,"comments":[{"name":"网名","text":"评论"}]}]}]}`;
     const o=await foAsk(sys,'开始',4500);let n=0;
     (o.boards||[]).forEach(bo=>{const b=FO().boards.find(x=>x.name===bo.name)||B[0];(bo.posts||[]).forEach(q=>{if(!q.title||!q.text)return;const p={id:uid(),acc:S.acc,bid:b.id,from:'npc',name:String(q.name||FO_NM[n%FO_NM.length]).slice(0,14),title:String(q.title).slice(0,60),text:String(q.text).slice(0,800),t:Date.now()-Math.floor(Math.random()*36e5),likes:Math.max(0,+q.likes||Math.floor(Math.random()*40)),liked:false,comments:[]};p.comments=(q.comments||[]).slice(0,6).map(c=>foCm(c,p));FO().posts.push(p);n++})});
-    (o.charPosts||[]).slice(0,2).forEach(q=>{const f=foMatchChar(q.who);if(!f||!q.title||!q.text)return;const b=FO().boards.find(x=>x.name===q.board)||B[0];const p={id:uid(),acc:S.acc,bid:b.id,from:f.id,name:dnn(f),title:String(q.title).slice(0,60),text:String(q.text).slice(0,800),t:Date.now()-Math.floor(Math.random()*18e5),likes:Math.max(0,+q.likes||Math.floor(Math.random()*30)),liked:false,comments:[]};p.comments=(q.comments||[]).slice(0,6).map(c=>foCm(c,p));FO().posts.push(p);n++});
     save();toast(n?'刷新了 '+n+' 条新帖':'没有新帖，再试一次');
   }catch(e){toast('刷新失败：'+e.message)}
   foBusy.r=0;render();
@@ -5321,8 +5417,8 @@ async function foFriendPosts(silent,only,hint){
   foBusy.r=1;if(!silent)render();let n=0;
   try{
     const B=FO().boards;
-    const sys=`你在模拟中文论坛。下面这些熟人角色会各自按自己的人设和日常，在论坛里主动发帖（不是回复用户）。${only?'这次只有「'+only.name+'」发 1 条。':'选 '+(silent?'1':'1~'+Math.min(3,F.length))+' 位发，每人 1 条。'}${hint?'用户刚刚在和该角色聊天时让TA发帖，用户的原话是：「'+String(hint).slice(0,120)+'」。帖子内容要符合这个要求和角色人设。':''}\n${foChars(1)}板块：${B.map(b=>b.name).join('、')}\n【现在】${nowStr()}\n要求：\n- 帖子有标题和正文（正文 30~150 字），口吻符合角色，像真人随手发的，不要点破和用户的隐私；每条带一个话题 tag（2~6 个字，不带#，如 随手拍/吐槽/日常/打卡）。\n- 每条帖子带 3~5 条评论：${F.length>1?'其中至少 1~2 条来自其他熟人角色（用 who 写角色名，name 写其网名，口吻符合各自人设以及和发帖人的关系），':''}其余是陌生网友（${FO_RULE}）。\n- 只输出 JSON：{"posts":[{"who":"角色名","board":"板块名","tag":"话题","title":"标题","text":"正文","comments":[{"name":"网名","who":"（仅熟人角色）角色名","text":"评论"}]}]}`;
-    const o=await foAsk(sys,'开始',3500);
+    const sys=`你在模拟中文论坛。下面这些熟人角色会各自按自己的人设和日常，在论坛里主动发帖（不是回复用户）。${only?'这次只有「'+only.name+'」发 1 条。':'选 '+(silent?'1':'1~'+Math.min(3,F.length))+' 位发，每人 1 条。'}${hint?'用户刚刚在和该角色聊天时让TA发帖，用户的原话是：「'+String(hint).slice(0,120)+'」。帖子内容要符合这个要求和角色人设。':''}\n${foChars(1)}板块（根据帖子内容选最合适的一个，board 必须写板块名）：\n${B.map(b=>`「${b.name}」：${b.desc||'不限'}`).join('\n')}\n【现在】${nowStr()}\n要求：\n- 帖子有标题和正文（正文 30~150 字），口吻符合角色，像真人随手发的，不要点破和用户的隐私；每条带一个话题 tag（2~6 个字，不带#，如 随手拍/吐槽/日常/打卡）。\n- 每条帖子带 3~5 条评论：${F.length>1?'其中至少 1~2 条来自其他熟人角色（用 who 写角色名，name 写其网名，口吻符合各自人设以及和发帖人的关系），':''}其余是陌生网友（${FO_RULE}）。\n- 只输出 JSON：{"posts":[{"who":"角色名","board":"板块名","tag":"话题","title":"标题","text":"正文","comments":[{"name":"网名","who":"（仅熟人角色）角色名","text":"评论"}]}]}`;
+    const o=await foAsk(sys,'开始',3500,F.map(x=>x.id));
     (o.posts||[]).slice(0,only?1:(silent?1:3)).forEach(q=>{const f=only||foMatchChar(q.who);if(!f||!q.title||!q.text)return;const b=B.find(x=>x.name===q.board)||B[0];const p={id:uid(),acc:S.acc,bid:b.id,from:f.id,name:dnn(f),tag:String(q.tag||'').replace(/^#/,'').slice(0,8),title:String(q.title).slice(0,60),text:String(q.text).slice(0,800),t:Date.now()-Math.floor(Math.random()*6e5),likes:Math.floor(Math.random()*30),liked:false,comments:[]};p.comments=(q.comments||[]).slice(0,6).filter(c=>{const w=foMatchChar(c.who||c.name);return !w||w.id!==f.id}).map(c=>foCm(c,p));FO().posts.push(p);n++});
     save();if(only){if(n)toast(dnn(only)+' 在论坛发了一条新帖')}else if(!silent)toast(n?'好友发了 '+n+' 条新帖':'好友们暂时没发帖');
   }catch(e){if(!silent)toast('刷新失败：'+e.message)}
@@ -5398,6 +5494,19 @@ async function foOnUserPost(p){
   }catch(e){toast('评论生成失败：'+e.message)}
   delete foBusy[p.id];render();
 }
+async function foAddCm(p){
+  if(foBusy[p.id])return;if(!apiOk()){toast('请先在设置里填好 API');return}
+  foBusy[p.id]=1;render();
+  try{
+    const b=foBoard(p.bid)||{};
+    const hist=p.comments.slice(-16).map(x=>`${x.from==='me'?'【用户】'+S.me.name:x.name}${x.to?' 回复 '+x.to:''}：${x.text}`).join('\n')||'（还没有评论）';
+    const sys=`你在模拟中文网络论坛。板块「${b.name}」，帖子《${p.title}》，发帖人：${foName(p)}${p.from==='me'?'（就是用户本人）':''}。\n正文：${p.text}\n现有评论：\n${hist}\n${foChars()}请再生成 3~6 条新的评论：一部分是新的路人评论（不带 to），一部分是回复上面某条已有评论（to 写被回复的人的名字，要接着那条评论的内容说）${p.from!=='me'&&p.from!=='npc'?'；帖主是熟人角色，可以让其本人用 who 回复某条评论':''}。${FO_RULE}\n只输出 JSON：{"comments":[{"name":"网名","who":"（仅角色）角色名","text":"评论","to":"（回复谁就写谁的名字，否则留空）"}]}`;
+    const o=await foAsk(sys,'开始',1800);let n=0;
+    (o.comments||[]).slice(0,6).forEach(x=>{if(x.text){const c=foCm(x,p);if(c.to&&!p.comments.some(y=>foName(y)===c.to))c.to='';p.comments.push(c);n++}});
+    p.likes=(p.likes||0)+Math.floor(Math.random()*6);save();if(!n)toast('没有新评论，再试一次');
+  }catch(e){toast('生成评论失败：'+e.message)}
+  delete foBusy[p.id];render();
+}
 async function foOnUserCm(p,c){
   if(!apiOk())return;foBusy[p.id]=1;render();
   try{
@@ -5447,12 +5556,23 @@ function foDmPage(id){
       foot:`<div class="fobar"><div class="fobr"><button class="fobi" data-act="fodmpic" data-id="${id}" aria-label="发图片">${ic('image',19)}</button><button class="fobi" data-act="fodmgen" data-id="${id}" aria-label="生图">${ic('spark',19)}</button><input id="fdin" placeholder="发私信…" autocomplete="off"><button data-act="fodmsend" data-id="${id}">发送</button></div></div>`};
   };
 }
+function foRootIdx(cs,i){
+  const c=cs[i];let pi=-1;
+  if(c.pid)pi=cs.findIndex(x=>x.id===c.pid);
+  if(pi<0&&c.to){for(let k=i-1;k>=0;k--)if(foName(cs[k])===c.to){pi=k;break}}
+  if(pi<0||pi>=i)return -1;
+  const r=foRootIdx(cs,pi);return r<0?pi:r;
+}
 function foPostPage(pid){
   return()=>{
     const p=FO().posts.find(x=>x.id===pid);if(!p)return{title:'帖子',body:'<div class="foempty">帖子已删除</div>'};
     const b=foBoard(p.bid),cs=p.comments||[];
     return{title:'帖子',cls:'foapp',right:`<button class="hb" data-act="fodel" data-id="${p.id}" style="font-size:13px;width:auto;padding:0 8px">删除</button>`,
-      body:`<div class="fopd"><div class="foh">${foAv(p,38)}<div class="grow"><b>${esc(foName(p))}${p.from==='me'?'<i class="fotag">我</i>':fById(p.from)?'<i class="fotag c">角色</i>':''}</b><small>${b?esc(b.name)+' · ':''}${fmtM(p.t)}</small></div></div><h3>${esc(p.title)}</h3><div class="fotx">${esc(p.text)}</div><div class="fopa"><button class="${p.liked?'on':''}" data-act="folike" data-id="${p.id}">${ic('heart',16)} ${p.likes||0}</button><span>${ic('forum',16)} ${cs.length}</span></div></div><div class="focap">评论 ${cs.length}</div>${cs.map((c,i)=>`<div class="focm"><button class="focmb" data-act="forep" data-id="${c.id}">${foAv(c,30)}<div class="fcb"><b>${esc(foName(c))}${c.from==='me'?'<i class="fotag">我</i>':fById(c.from)?'<i class="fotag c">角色</i>':''}${c.op?'<i class="fotag">楼主</i>':''}${p.from!=='npc'&&c.from===p.from&&c.from!=='npc'?'<i class="fotag">楼主</i>':''}<em>${i+1}楼</em></b><p>${c.to?`<span class="fort">回复 ${esc(c.to)}：</span>`:''}${esc(c.text)}</p><small>${fmtM(c.t)}</small></div></button></div>`).join('')||'<div class="foempty"><small>还没有评论，来抢沙发</small></div>'}${foBusy[p.id]?'<div class="foempty"><small>有人正在回复…</small></div>':''}`,
+      body:`<div class="fopd"><div class="foh">${foAv(p,38)}<div class="grow"><b>${esc(foName(p))}${p.from==='me'?'<i class="fotag">我</i>':fById(p.from)?'<i class="fotag c">角色</i>':''}</b><small>${b?esc(b.name)+' · ':''}${fmtM(p.t)}</small></div></div><h3>${esc(p.title)}</h3><div class="fotx">${esc(p.text)}</div><div class="fopa"><button class="${p.liked?'on':''}" data-act="folike" data-id="${p.id}">${ic('heart',16)} ${p.likes||0}</button><span>${ic('forum',16)} ${cs.length}</span></div></div><div class="focap focapr">评论 ${cs.length}<button class="foadd" data-act="foaddcm" data-id="${p.id}" ${foBusy[p.id]?'disabled':''}>${ic('plus',13,2.4)} 添加评论</button></div>${(()=>{
+        const roots=[],kids={};cs.forEach((c,i)=>{const r=foRootIdx(cs,i);if(r<0)roots.push(i);else(kids[r]=kids[r]||[]).push(i)});
+        const tags=c=>`${c.from==='me'?'<i class="fotag">我</i>':fById(c.from)?'<i class="fotag c">角色</i>':''}${c.op?'<i class="fotag">楼主</i>':''}${p.from!=='npc'&&c.from===p.from&&c.from!=='npc'?'<i class="fotag">楼主</i>':''}`;
+        const one=(i,sub,num,rn)=>{const c=cs[i];return `<button class="focmb${sub?' sub':''}" data-act="forep" data-id="${c.id}">${foAv(c,sub?24:30)}<div class="fcb"><b>${esc(foName(c))}${tags(c)}${num?`<em>${num}楼</em>`:''}</b><p>${c.to&&(!sub||c.to!==rn)?`<span class="fort">回复 ${esc(c.to)}：</span>`:''}${esc(c.text)}</p><small>${fmtM(c.t)}</small></div></button>`};
+        return roots.map((i,n)=>`<div class="focm">${one(i,0,n+1)}${(kids[i]||[]).length?`<div class="fosubs">${kids[i].map(k=>one(k,1,0,foName(cs[i]))).join('')}</div>`:''}</div>`).join('')})()||'<div class="foempty"><small>还没有评论，来抢沙发</small></div>'}${foBusy[p.id]?'<div class="foempty"><small>有人正在回复…</small></div>':''}`,
       foot:`<div class="fobar">${D.foTo?`<div class="foto">回复 ${esc(D.foTo.name)}<button data-act="foto0">${ic('x',12,2.4)}</button></div>`:''}<div class="fobr"><input id="fcin" placeholder="${D.foTo?'回复 '+esc(D.foTo.name):'写评论…'}" autocomplete="off"><button data-act="fosend" data-id="${p.id}">发送</button></div></div>`};
   };
 }
@@ -5475,10 +5595,11 @@ Object.assign(A,{
   fopost:el=>{D.foTo=null;push(foPostPage(el.dataset.id))},
   folike:el=>{const p=FO().posts.find(x=>x.id===el.dataset.id);if(!p)return;p.liked=!p.liked;p.likes=Math.max(0,(p.likes||0)+(p.liked?1:-1));save();render()},
   fodel:el=>{ask('删除这个帖子？','删除',()=>{FO().posts=FO().posts.filter(x=>x.id!==el.dataset.id);save();closeSheet();pop()},true)},
-  forep:el=>{const p=cur.stack.length?null:null;const pid=(D.foPid)||null;const P=FO().posts.find(x=>x.comments.some(c=>c.id===el.dataset.id));if(!P)return;const c=P.comments.find(x=>x.id===el.dataset.id);if(c.from==='me'){D.foTo=null}else D.foTo={name:foName(c)};render();const i=$('#fcin');if(i)i.focus()},
+  forep:el=>{const p=cur.stack.length?null:null;const pid=(D.foPid)||null;const P=FO().posts.find(x=>x.comments.some(c=>c.id===el.dataset.id));if(!P)return;const c=P.comments.find(x=>x.id===el.dataset.id);if(c.from==='me'){D.foTo=null}else D.foTo={name:foName(c),id:c.id};render();const i=$('#fcin');if(i)i.focus()},
   foto0:()=>{D.foTo=null;render()},
+  foaddcm:el=>{const p=FO().posts.find(x=>x.id===el.dataset.id);if(p)foAddCm(p)},
   fosend:el=>{const i=$('#fcin'),x=i?i.value.trim():'';if(!x)return;const p=FO().posts.find(y=>y.id===el.dataset.id);if(!p)return;
-    const c={id:uid(),from:'me',name:S.me.name,text:x,t:Date.now(),to:D.foTo?D.foTo.name:''};p.comments.push(c);D.foTo=null;save();render();foOnUserCm(p,c)}
+    const c={id:uid(),from:'me',name:S.me.name,text:x,t:Date.now(),to:D.foTo?D.foTo.name:'',pid:D.foTo?D.foTo.id:''};p.comments.push(c);D.foTo=null;save();render();foOnUserCm(p,c)}
 });
 Object.assign(A,{
   fotab:el=>{foTab=el.dataset.v;foDmSel=null;render()},fomk:el=>{foMk=el.dataset.v;foDmSel=null;render()},
