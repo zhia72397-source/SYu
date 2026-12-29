@@ -375,6 +375,7 @@ textarea[data-bind$=".css.all"]{font-family:ui-monospace,Menlo,Consolas,monospac
 /* round 8 */
 html{background:var(--stage)}
 @media (max-width:600px){html.ios,html.ios body{background:var(--bg)}}
+html.ios .status{display:none!important}
 @media (max-width:600px){
   .stage{top:var(--vt,0px)!important}
   html,body{height:var(--vh,100dvh);min-height:var(--vh,100dvh);overflow:hidden}
@@ -1477,8 +1478,12 @@ function sysPrompt00(id){
 - 不必回应对方的全部内容，可以只接最想接的那一句，其余略过，也可以先说自己的事；
 - 情绪有惯性：上一条在生气、开心、累，这一条还带着，不会立刻切换成“温柔模式”；被冷落会闹别扭，被夸会别扭或嘴硬，一切按人设；
 - 允许很短的回复：「？」「…」「嗯」「啊这」「行吧」，也可以把一句话拆成两三条发；
+- 回复前先回看自己最近发的几条：同一件事、同一个话题、同一种关心/安慰/追问/撒娇/吃醋的套路，别反复来；一件事说过一次就放下，用户没接就别追着再说，没话说就聊别的或不说；
 - 不重复自己刚说过的句式、开头和口头禅，对照上面自己的回复换个说法；
-- 绝对禁止：长篇大论、列点分条、总结陈词、鸡汤说教、解释自己的情绪、复述设定、“我会一直陪着你”这类空话；
+- 不说教、不讲大道理、不给人生建议和列步骤，用户没问就别评价TA该怎么做；就算担心，也是一句话带过；
+- 不要八股腔和书面腔：不用「首先/其次/总之/不仅…而且/值得注意的是/让我们/一方面…另一方面」，不排比不对仗，不把话说得工整完整，像平时打字那样碎、随口、带语气词；
+- 活人感要拉满：有此刻正在做的具体小事（刚洗完澡、在吃东西、手机快没电、在外面、被谁打断），有自己的小情绪、小心思和没头没尾的话；偶尔答非所问、突然转话题、自己先说一句别的；别每次都围着用户转、别每句都在回应；
+- 绝对禁止：长篇大论、列点分条、总结陈词、鸡汤说教、解释自己的情绪、复述设定、“我会一直陪着你”这类空话、反复提同一件事；
 - 严禁输出任何思考过程、分析、思维链、<think>标签或括号里的内心推理，只输出真正发出去的聊天消息。
 可以单独占一行发这些特殊消息（偶尔用，别滥用）：
 [表情:名称]（可用：${allStk(id).map(x=>x.name).join('、')}）
@@ -1530,6 +1535,15 @@ function buildMsgs(id){
       pics.forEach(p=>{parts.push({type:'text',text:p[0]});parts.push({type:'image_url',image_url:{url:p[1]}})});
       if(Array.isArray(h[0].content))h[0].content.forEach(x=>parts.push(x));else parts.push({type:'text',text:String(h[0].content)});
       h[0]={role:'user',content:parts};
+    }
+  }
+  if(tOn){
+    const trail=[];for(let i=src.length-1;i>=0&&src[i].from==='me';i--)trail.unshift(src[i]);
+    const fu=trail[0],gapMin=fu&&fu.t?Math.round((Date.now()-fu.t)/60000):0;
+    if(fu&&gapMin>=3){
+      const d=new Date(fu.t),nw=new Date(),ago=gapMin<60?gapMin+'分钟':gapMin<1440?Math.floor(gapMin/60)+'小时'+(gapMin%60?(gapMin%60)+'分钟':''):Math.floor(gapMin/1440)+'天'+(Math.floor(gapMin%1440/60)?Math.floor(gapMin%1440/60)+'小时':'');
+      const note=`\n\n〔时间：用户${trail.length>1?'这几条':'这条'}消息是${ago}前（${d.getMonth()+1}月${d.getDate()}日 ${p2(d.getHours())}:${p2(d.getMinutes())}）发的，不是刚刚发的；现在是 ${p2(nw.getHours())}:${p2(nw.getMinutes())}，你现在才回。回复要按这个时间差来（比如TA说“我现在在吃饭”，那是${ago}前的事了），不要当成TA刚发。这条提醒不要提及。〕`;
+      const l0=h[h.length-1];if(l0&&l0.role==='user'){if(Array.isArray(l0.content))l0.content.push({type:'text',text:note});else l0.content=String(l0.content)+note}
     }
   }
   {
@@ -3983,12 +3997,18 @@ Object.assign(A,{
 /* 固定铺满 + 随窗口/键盘尺寸变化重算 */
 {
   const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const FULLIOS=IOS&&(navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||!/Safari\//.test(navigator.userAgent));
   if(IOS)document.documentElement.classList.add('ios');
   const fit=()=>{
     const vv=(window.visualViewport&&window.visualViewport.height)||window.innerHeight,ae=document.activeElement;
     const typing=!!(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName));
     /* 键盘没弹出时取最大的可用高度，iOS 底部不再露出灰边；键盘弹出时才跟随可视区域 */
-    const h=(IOS&&!typing)?Math.max(vv,window.innerHeight||0,document.documentElement.clientHeight||0):vv;
+    let h=vv;
+    if(IOS&&!typing){
+      h=Math.max(vv,window.innerHeight||0,document.documentElement.clientHeight||0);
+      /* 主屏幕/套壳 App 里没有浏览器工具栏，直接用整屏高度，底部不再露出一条边 */
+      if(FULLIOS)h=Math.max(h,window.screen.height||0);
+    }
     document.documentElement.style.setProperty('--vh',h+'px');
   };
   fit();['resize','orientationchange'].forEach(t=>window.addEventListener(t,()=>{fit();setTimeout(fit,250)}));
