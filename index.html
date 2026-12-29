@@ -374,7 +374,7 @@ textarea[data-bind$=".css.all"]{font-family:ui-monospace,Menlo,Consolas,monospac
 @media (max-width:600px){.phone{max-width:none;max-height:none}.stage{height:100dvh}html,body{height:100dvh}}
 /* round 8 */
 html{background:var(--stage)}
-@media (max-width:600px){html.ios,html.ios body{background:var(--bg)}}
+@media (max-width:600px){html.ios,html.ios body{background-color:var(--bg)}}
 html.ios .status{display:none!important}
 @media (max-width:600px){
   .stage{top:var(--vt,0px)!important}
@@ -3806,11 +3806,23 @@ async function runPChat(fid,i){
   busy[k]=0;if(cur)render();
 }
 try{
+  const ICON_URL='https://771553.xyz/file/studio/xEIK19VhExJ1QxRM.png';
   const cv=document.createElement('canvas');cv.width=cv.height=512;const x=cv.getContext('2d');
   x.fillStyle='#2b2b30';x.fillRect(0,0,512,512);x.fillStyle='#fff';x.font='600 230px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('SYu',256,270);
-  const icon=cv.toDataURL('image/png'),ti=document.createElement('link');ti.rel='apple-touch-icon';ti.href=icon;document.head.appendChild(ti);
-  const mf={name:'SYu',short_name:'SYu',start_url:location.href.split('#')[0],display:'standalone',display_override:['standalone'],orientation:'portrait',background_color:'#f3f3f4',theme_color:'#f3f3f4',icons:[{src:icon,sizes:'512x512',type:'image/png',purpose:'any'}]};
-  const ml=document.createElement('link');ml.rel='manifest';ml.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));document.head.appendChild(ml);
+  const fallback=cv.toDataURL('image/png');
+  const setIcon=src=>{
+    document.querySelectorAll('link[data-syu]').forEach(l=>l.remove());
+    ['apple-touch-icon','icon','manifest'].forEach(rel=>{
+      const l=document.createElement('link');l.rel=rel;l.setAttribute('data-syu','1');
+      if(rel==='manifest'){
+        const mf={name:'SYu',short_name:'SYu',start_url:location.href.split('#')[0],display:'standalone',display_override:['standalone'],orientation:'portrait',background_color:'#f3f3f4',theme_color:'#f3f3f4',icons:[{src:src,sizes:'512x512',type:'image/png',purpose:'any'},{src:src,sizes:'192x192',type:'image/png',purpose:'any'}]};
+        l.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));
+      }else{l.href=src;if(rel==='icon')l.type='image/png'}
+      document.head.appendChild(l);
+    });
+  };
+  setIcon(fallback);
+  const im=new Image();im.onload=()=>setIcon(ICON_URL);im.src=ICON_URL;
 }catch(e){}
 Object.assign(A,{
   cssdef:el=>copy(defCss(el.dataset.k)),
@@ -3999,6 +4011,14 @@ Object.assign(A,{
   const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const FULLIOS=IOS&&(navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||!/Safari\//.test(navigator.userAgent));
   if(IOS)document.documentElement.classList.add('ios');
+  if(IOS){
+    /* 万一底部（上滑横线那一块）没被铺满，就让露出来的颜色跟当前画面一致：桌面用壁纸，应用里用页面底色 */
+    const de=document.documentElement;let lastBg='';
+    setInterval(()=>{
+      let bg='';try{bg=(typeof cur!=='undefined'&&cur)?'':(homeEl&&homeEl.style.background)||''}catch(e){}
+      if(bg===lastBg)return;lastBg=bg;de.style.background=bg;document.body.style.background=bg;
+    },400);
+  }
   const fit=()=>{
     const vv=(window.visualViewport&&window.visualViewport.height)||window.innerHeight,ae=document.activeElement;
     const typing=!!(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName));
