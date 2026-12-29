@@ -376,6 +376,7 @@ textarea[data-bind$=".css.all"]{font-family:ui-monospace,Menlo,Consolas,monospac
 html{background:var(--stage)}
 @media (max-width:600px){html.ios,html.ios body{background-color:var(--bg)}}
 html.ios .status{display:none!important}
+html.ios-app{min-height:calc(100% + env(safe-area-inset-top,0px))}
 @media (max-width:600px){
   .stage{top:var(--vt,0px)!important}
   html,body{height:var(--vh,100dvh);min-height:var(--vh,100dvh);overflow:hidden}
@@ -4011,6 +4012,7 @@ Object.assign(A,{
   const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const FULLIOS=IOS&&(navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||!/Safari\//.test(navigator.userAgent));
   if(IOS)document.documentElement.classList.add('ios');
+  if(navigator.standalone===true)document.documentElement.classList.add('ios-app');
   if(IOS){
     /* 万一底部（上滑横线那一块）没被铺满，就让露出来的颜色跟当前画面一致：桌面用壁纸，应用里用页面底色 */
     const de=document.documentElement;let lastBg='';
@@ -4029,7 +4031,8 @@ Object.assign(A,{
       /* 主屏幕/套壳 App 里没有浏览器工具栏，直接用整屏高度，底部不再露出一条边 */
       if(FULLIOS)h=Math.max(h,window.screen.height||0);
     }
-    document.documentElement.style.setProperty('--vh',h+'px');
+    /* 添加到主屏幕后，iOS 报的高度会少一个顶部状态栏，改用 100vh（整屏） */
+    document.documentElement.style.setProperty('--vh',(navigator.standalone===true&&!typing)?'100vh':h+'px');
   };
   fit();['resize','orientationchange'].forEach(t=>window.addEventListener(t,()=>{fit();setTimeout(fit,250)}));
   if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
