@@ -840,7 +840,7 @@ html.ios-app{min-height:calc(100% + env(safe-area-inset-top,0px))}
 .gwin{display:flex;gap:8px}.gwin input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 10px;font-size:14px;color:var(--ink)}
 .phone:focus-within .homebar{pointer-events:none}
 .oatt{text-align:center;font-size:12px;color:var(--mute);margin:2px 0 10px}.av-s .av,.av-s img{width:34px;height:34px}
-.gtg{font-style:normal;font-size:10px;padding:1px 6px;border-radius:8px;margin-left:5px;background:var(--line);color:var(--mute);vertical-align:1px}.gtg.own{background:#f6c85f;color:#5a4300}.gtg.adm{background:#9bd8b1;color:#124a2a}.oatt{cursor:pointer}
+.gtg{display:inline-block;font-style:normal;font-weight:600;font-size:10px;line-height:15px;padding:0 6px;border-radius:5px;margin-right:5px;color:#fff;vertical-align:1px}.gtg.own{background:linear-gradient(90deg,#ff9417,#ffbe1f)}.gtg.adm{background:#3cc98a}.gtg.mem{background:#b5b5ba}.oatt{cursor:pointer}
 
 .lustrip{display:flex;gap:6px;margin:0 0 8px;justify-content:center}.lupl{flex:1;min-width:0;max-width:96px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border-radius:14px;border:2px solid transparent;background:var(--surface);font-size:12px}.lupl .av{width:30px;height:30px;font-size:13px}.lupl b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.lupl small{color:var(--mute);font-size:11px}.lupl.on{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
 .gmdiew{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:84px}.gmdiew small{color:var(--mute);font-size:12px}
@@ -1437,6 +1437,20 @@ function persTail(id){
   return `\n\n【最后强调 · 贴人设】你就是上面【角色】里写的这个人。说话方式、性格底色、口头禅、称呼、对用户的态度和你们的关系，全部以【角色】和【角色专属设定】为准；通用的聊天或写作要求与人设冲突时，听人设的。别写成千篇一律的温柔助手腔，要让人一眼看出这是TA、不是别人。人设要点：\n${key}`;
 }
 let noTh=false; /* 通话时不带心声 */
+/* 群聊与私聊互通：双方各读最近 30 条原话（群的「记忆互通」开关控制） */
+function linkRec(id){
+  const g=gById(id),p2=n=>String(n).padStart(2,'0');
+  const lines=(cid,who,isG)=>real(cid).filter(m=>!m.off).slice(-30).map(m=>{const d=new Date(m.t||0),sp=m.from==='me'?'用户：':isG?'':who+'：';
+    return (m.t?`[${d.getMonth()+1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}] `:'')+sp+String(histText(m,isG)).replace(/\s+/g,' ').slice(0,150)}).join('\n');
+  if(g){
+    if(g.memX===false)return '';
+    const L=g.members.map(fById).filter(Boolean).map(f=>{const t=lines(f.id,f.name,false);return t?`〔只有${f.name}和用户知道｜${f.name}的私聊〕\n${t}`:''}).filter(Boolean);
+    return L.length?`\n【各成员与用户的最近私聊】（这是真实发生过的，本人记得很清楚，群里要和它衔接得上；别的成员看不到别人的私聊，不知道里面的事。要不要在群里提起，按本人人设决定）\n${L.join('\n')}\n`:'';
+  }
+  const f=fById(id);if(!f)return '';
+  const L=GR().filter(x=>x.memX!==false&&(x.members||[]).includes(f.id)&&real(x.id).some(m=>!m.off)).map(x=>({x,t:(real(x.id).filter(m=>!m.off).pop()||{}).t||0})).sort((a,b)=>b.t-a.t).slice(0,3).map(o=>`〔群聊「${o.x.name}」〕\n${lines(o.x.id,'',true)}`);
+  return L.length?`\n【你所在群聊的最近消息】（你在群里，这些你都看到了、记得，私聊时要接得上，用户提到群里的事你清楚是怎么回事；不要装作不知道。开头写着你名字（${f.name}）的就是你自己说的）\n${L.join('\n')}\n`:'';
+}
 function sysPrompt0(id){return sysPrompt00(id)+persTail(id)}
 function sysPrompt00(id){
   const g=gById(id),me=S.me,c=ccfg(id)||{},off=!!c.off;let members=g?g.members.map(fById).filter(Boolean):[fById(id)].filter(Boolean);
@@ -1454,6 +1468,7 @@ function sysPrompt00(id){
     return (ac.alt?`${f.name}和一个不认识的网友「${ac.name}」${ac.gender?'（'+ac.gender+'的）':''}聊过的事（只是个网友，${f.name}不知道TA是谁，更不会觉得TA是和你聊天的这个人；文中的“用户”指这个网友；是否提起、怎么提起，完全由你的人设决定：有的人设根本不会跟人提这类事，那就一个字都不要提；会提的，才按你人设的性格和口吻来吐槽、告状或分享。绝对不要为了提这件事而偏离人设（OOC）。提的时候当成别人的事，不要说破任何关联）：`:`${f.name}和「${ac.name}」的事（这是你真实的感情和生活：TA是你认识的人，关系以这些聊天和记忆为准，文中的“用户”指TA；眼前和你聊天的这个网友不是TA，也不知道TA；你要不要对这个陌生网友提起TA、承认或否认这段关系（比如说自己单身、没有对象），完全按你的人设对待陌生人的方式来，不要因此OOC；不要把眼前这个网友当成TA）：`)+(L.length?'\n'+L.map(m=>'- '+memTxT(m)).join('\n'):'')+(RC.length?'\n最近的聊天原文（'+fmtM(RC[RC.length-1].t||Date.now())+'聊的）：\n'+RC.map(m=>(m.from==='me'?ac.name:'你')+'：'+String(prev(m)||'').replace(/^\[图片\]\s*/,'[图片]').slice(0,120)).join('\n'):'')}).filter(Boolean).join('\n')}).filter(Boolean).join('\n');
   if(mem2)s+=`\n【另一边的记忆】\n${mem2}\n`;
   s+=offRec(id);
+  s+=linkRec(id);
   if(!g&&members[0])s+=momCtx(members[0].id)+albCtx(members[0].id)+forumCtx(members[0].id)+muCtx(members[0].id)+bkCtx(members[0].id);
   if(S.settings.chat.extra)s+=`\n${S.settings.chat.extra}\n`;
   s+=`\n【现在】${nowStr(id)}。${gapStr(id)}\n`+etaHint(id);
@@ -1692,7 +1707,7 @@ async function deliver(id,out,offMode){
       if(it.scenes){
         const scs=it.scenes;delete it.scenes;it.imgs=[];
         for(let k=0;k<scs.length;k++){
-          try{const who=g?'none':'both',u=await genImage(imgPrompt(id,who,scs[k]),imgRefs(id,who));it.imgs[k]={src:u,sc:scs[k],gen:true}}
+          try{const [a,who,ex]=picArgs(id,g?'none':'both',scs[k]),u=await genImage(imgPrompt(a,who,scs[k],ex),imgRefs(a,who,ex));it.imgs[k]={src:u,sc:scs[k],gen:true}}
           catch(e){toast('线下生图失败：'+e.message);it.imgs[k]=null;it.text=it.text.replace('[[图'+k+']]','')}
         }
         if(!it.imgs.some(Boolean))delete it.imgs;
@@ -1947,7 +1962,7 @@ function msgHtml(m,isG){
   let time=msgTimeFor(m,tp);
   const isText=!m.type||m.type==='text'||m.type==='textpic';
   const act=isText?` data-act="mact" data-mid="${m.id}"`:` data-mid="${m.id}"`;
-  const body=`${(!me&&!isG)?av(s).replace('<div class="av ','<div data-act="thought" data-mid="'+m.id+'" class="av '):av(s)}<div class="mc">${isG&&!me?`<div class="nm">${esc(dn(s))}${gTag(gById(cur&&cur.chatId),m.from)}</div>`:''}<div class="bub ${b.c}"${act}>${b.h}</div>${q}${tp==='below'&&time?time:''}</div>${tp==='side'&&time?time:''}`;
+  const body=`${(!me&&!isG)?av(s).replace('<div class="av ','<div data-act="thought" data-mid="'+m.id+'" class="av '):av(s)}<div class="mc">${isG?`<div class="nm">${gTag(gById(cur&&cur.chatId),me?'me':m.from)}${esc(me?(S.me.name||'我'):dn(s))}</div>`:''}<div class="bub ${b.c}"${act}>${b.h}</div>${q}${tp==='below'&&time?time:''}</div>${tp==='side'&&time?time:''}`;
   if(tp==='center'&&time)return time+`<div class="m ${me?'me':''}${m.warn?' warn':''}">${body}</div>`;
   return `<div class="m ${me?'me':''}${m.warn?' warn':''}">${body}</div>`;
 }
@@ -2006,6 +2021,15 @@ const genSheet=()=>{
   if(!g.who||g.who==='char'||g.who==='none')g.who='me';
   return `<h3>生成图片</h3><p class="sub">当前用 ${I.provider==='gpt'?'OpenAI':'NovelAI'} 生图，正负面提示词在 设置 → 生图设置 里改</p>${solo?`<div class="fld"><label class="l">画面里有</label>${seg('gwho',g.who,[['me','用户'],['both','我们'],['other','其他']])}</div>`:''}<div class="fld"><textarea data-bind="d.g.desc" rows="3" placeholder="描述想画的内容，例如：窗边的猫，傍晚的光">${esc(g.desc)}</textarea></div>${g.img?`<img class="gprev" src="${g.img}" alt="预览">`:''}<div class="btns"><button class="btn ghost" data-act="close">取消</button><button class="btn ${g.img?'ghost':''}" data-act="gengo" ${g.busy?'disabled':''}>${g.busy?'生成中…':g.img?'重新生成':'生成'}</button>${g.img?'<button class="btn" data-act="gensend">发送</button>':''}</div>`;
 };
+/* 群聊生图：带上成员私聊设置里的外貌和锁脸。返回 [角色id, who, 同框成员] */
+function picArgs(id,who,desc,from){
+  const g=gById(id);if(!g||who==='me'||who==='other')return [id,who];
+  const ms=g.members.map(fById).filter(Boolean),d=String(desc||''),named=ms.filter(f=>d.includes(f.name)||d.includes(dn(f))),sender=fById(from);
+  ms.forEach(cfg);
+  if(who==='none'){const at=offAtt(g)||[],L=named.length?named:ms.filter(m=>at.includes(m.id));return L.length?[L[0].id,'both',L.slice(1)]:[id,'none']}
+  if(sender)return [sender.id,who,named.filter(f=>f!==sender)];
+  const L=named.length?named:ms;return L.length?[L[0].id,who,L.slice(1)]:[id,who];
+}
 function imgPrompt(id,who,desc,extra){
   /* 始终拼接：全局正面提示词(在 genImage 里) + 外貌/锁脸文字 + 画面描述 */
   const f=fById(id),parts=[];
@@ -2220,7 +2244,8 @@ Object.assign(A,{
     if(!D.ied.en&&/[\u3400-\u9fff]/.test(D.ied.desc)){
       D.ied.tr=1;reSheet();
       const who=m.who||(m.from==='me'?'me':'char');
-      toEn(imgPrompt(id,who,m.desc)).then(e=>{if(D.ied&&D.ied.mid===m.id&&!D.ied.en){D.ied.en=e;D.ied.en0=e}if(D.ied)D.ied.tr=0;reSheet()}).catch(()=>{if(D.ied)D.ied.tr=0;reSheet()});
+      const [a,w,ex]=picArgs(id,who,m.desc,m.from);
+      toEn(imgPrompt(a,w,m.desc,ex)).then(e=>{if(D.ied&&D.ied.mid===m.id&&!D.ied.en){D.ied.en=e;D.ied.en0=e}if(D.ied)D.ied.tr=0;reSheet()}).catch(()=>{if(D.ied)D.ied.tr=0;reSheet()});
     }
   },
   imgeditapply:m=>{
@@ -2241,9 +2266,9 @@ Object.assign(A,{
     toast('正在重新生成…');
     try{
       const who=m.who||(m.from==='me'?'me':'char');
-      const p0=imgPrompt(id,who,m.desc||'同一张图，重新生成');
+      const [a,w,ex]=picArgs(id,who,m.desc,m.from),p0=imgPrompt(a,w,m.desc||'同一张图，重新生成',ex);
       const fin=await toEn(p0);if(fin!==p0)m.en=fin;
-      const u=await genImage(fin,imgRefs(id,who));
+      const u=await genImage(fin,imgRefs(a,w,ex));
       m.src=u;m.srcType='gen';save();render();toast('已更新')
     }catch(e){toast('重新生成失败：'+e.message)}
   },
@@ -2254,9 +2279,9 @@ Object.assign(A,{
     try{
       const desc=m.desc||'同一张图，重新生成';
       const who=m.who||(m.from==='me'?'me':'char');
-      const p0=imgPrompt(id,who,desc);let fin=p0;
+      const [a,w,ex]=picArgs(id,who,desc,m.from),p0=imgPrompt(a,w,desc,ex);let fin=p0;
       if(m.enUser&&m.en)fin=m.en;else{fin=await toEn(p0);if(fin!==p0)m.en=fin}
-      const u=await genImage(fin,imgRefs(id,who));
+      const u=await genImage(fin,imgRefs(a,w,ex));
       m.src=u;m.srcType='gen';save();render();toast('已更新');
     }catch(e){toast('重新生成失败：'+e.message)}
   },
@@ -2265,9 +2290,9 @@ Object.assign(A,{
     const g=D.g;if(!(g.desc||'').trim()&&!g.refSrc)return toast('先写一点描述');
     g.busy=true;reSheet();
     try{
-      const refs=imgRefs(cur.chatId,g.who||'me');
+      const [a,w,ex]=picArgs(cur.chatId,g.who||'me',g.desc),refs=imgRefs(a,w,ex);
       if(g.refSrc)refs.unshift(g.refSrc);
-      g.img=await genImage(imgPrompt(cur.chatId,g.who||'me',(g.desc||'根据参考图重新绘制').trim()),refs);
+      g.img=await genImage(imgPrompt(a,w,(g.desc||'根据参考图重新绘制').trim(),ex),refs);
       /* 若是从已发图片点的「生图」，生成后直接替换那条消息 */
       if(g.replaceMid&&g.img){
         const m=(S.chats[cur.chatId]||[]).find(x=>x.id===g.replaceMid);
@@ -2783,8 +2808,8 @@ async function autoGenMsg(id,mid){
     let who=m.who;
     if(!who)who=m.from==='me'?'me':'char';
     const desc=(m.desc||'').trim()||'一张图片';
-    const prompt=imgPrompt(id,who,desc);
-    const refs=imgRefs(id,who);
+    const [a,w,ex]=picArgs(id,who,desc,m.from),prompt=imgPrompt(a,w,desc,ex);
+    const refs=imgRefs(a,w,ex);
     let fin=prompt;
     if(m.enUser&&m.en)fin=m.en;
     else{
@@ -3190,7 +3215,7 @@ async function autoOff(id){
 }
 async function offImage(id,scene){
   setTyping(id,true);
-  try{const g=gById(id),who=g?'none':'both',u=await genImage(imgPrompt(id,who,scene),imgRefs(id,who));
+  try{const g=gById(id),[a,who,ex]=picArgs(id,g?'none':'both',scene),u=await genImage(imgPrompt(a,who,scene,ex),imgRefs(a,who,ex));
     const m={id:uid(),t:Date.now(),from:g?g.members[0]:id,type:'img',src:u,text:'',srcType:'gen',off:true,ch:(gById(id)||fById(id)).curCh};(S.chats[id]||[]).push(m);save();liveAdd(id,m)}
   catch(e){toast('线下生图失败：'+e.message)}
 }
@@ -3631,7 +3656,8 @@ function cssPage(id,k){
 }
 /* —— 线下：开始/结束/章节 —— */
 const gIsAdm=(g,k)=>(g&&g.admins||[]).includes(k);
-function gTag(g,k){g=g||{};const t=[];if(k==='me')t.push('<i class="gtg own">群主</i>');else if(gIsAdm(g,k))t.push('<i class="gtg adm">管理员</i>');const ti=(g.titles||{})[k];if(ti)t.push(`<i class="gtg tt">${esc(ti)}</i>`);return t.join('')}
+/* 一个标签：有头衔显示头衔，没有就显示身份；颜色按身份 */
+function gTag(g,k){g=g||{};const r=k==='me'?['own','群主']:gIsAdm(g,k)?['adm','管理员']:['mem','群员'];return `<i class="gtg ${r[0]}">${esc((g.titles||{})[k]||r[1])}</i>`}
 function gMemCard(g){
   if(!g)return '';
   const row=(k,f)=>`<button class="row" data-act="gmem" data-id="${k}"><span class="av-s">${k==='me'?av(S.me):av(f)}</span><div class="grow"><b>${esc(k==='me'?(S.me.name||'我')+'（我）':dn(f))}</b>${gTag(g,k)?`<div style="margin-top:3px">${gTag(g,k)}</div>`:''}</div></button>`;
@@ -4716,7 +4742,7 @@ Object.assign(A,{
   oimgre:async()=>{
     const id=cur.chatId,d=D.oi,m=(S.chats[id]||[]).find(x=>x.id===d.mid),im=m&&m.imgs&&m.imgs[d.i];if(!im||busy['oi'])return;
     busy['oi']=1;reSheet();
-    try{const g=gById(id),who=g?'none':'both',u=await genImage(imgPrompt(id,who,im.sc||''),imgRefs(id,who));im.src=u;im.noalb=false;save();busy['oi']=0;closeSheet();render();toast('已重新生成')}
+    try{const g=gById(id),[a,who,ex]=picArgs(id,g?'none':'both',im.sc||''),u=await genImage(imgPrompt(a,who,im.sc||'',ex),imgRefs(a,who,ex));im.src=u;im.noalb=false;save();busy['oi']=0;closeSheet();render();toast('已重新生成')}
     catch(e){busy['oi']=0;reSheet();toast('生成失败：'+e.message)}
   },
   oimgdel:()=>{
