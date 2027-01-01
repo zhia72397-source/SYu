@@ -925,6 +925,7 @@ html.ios-app{min-height:calc(100% + env(safe-area-inset-top,0px))}
 .ofs-stp span{min-width:34px;text-align:center;font-weight:650;font-size:15px}
 .aspvpill{border-radius:50%!important;padding:4px!important;gap:0!important}
 .asrow{display:flex;gap:8px;align-items:center}.asrow .asskl{margin:0}
+html.ios .stage{top:var(--vtop,0px)!important}
 </style>
 </head>
 <body>
@@ -1254,8 +1255,11 @@ function withTimeout(p,ms,msg){
   });
 }
 const _enC={};
+/* 只有 NovelAI 用英文关键词，OpenAI 直接用中文 */
+const useEn=()=>S.settings.img.provider!=='gpt';
 async function toEn(t){
   t=String(t||'');
+  if(!useEn())return t;
   if(!/[\u3400-\u9fff]/.test(t))return t;
   if(_enC[t])return _enC[t];
   try{
@@ -2315,9 +2319,9 @@ Object.assign(A,{
     const id=cur.chatId,m=(S.chats[id]||[]).find(x=>x.id===el.dataset.mid);
     if(!m||!(m.type==='textpic'||(m.type==='img'&&m.srcType!=='album')))return toast('只能编辑生图的描述');
     D.ied={mid:m.id,desc:m.desc||'',en:m.en||'',en0:m.en||''};
-    const sheet=()=>openSheet(()=>`<h3>编辑内容</h3><div class="fld"><textarea data-bind="d.ied.desc" rows="4" placeholder="画面描述">${esc(D.ied.desc)}</textarea></div><div class="cap" style="margin-top:10px">生图描述（英文）</div><div style="font-size:13px;line-height:1.55;color:var(--mute);white-space:pre-wrap;word-break:break-word;user-select:text;padding:2px 4px 10px">${D.ied.tr?'翻译中…':esc(D.ied.en)}</div><div class="btns"><button class="btn ghost" data-act="close">取消</button><button class="btn ghost" data-act="imgeditsave">保存</button><button class="btn" data-act="imgeditgo">保存并重新生成</button></div>`);
+    const sheet=()=>openSheet(()=>`<h3>编辑内容</h3><div class="fld"><textarea data-bind="d.ied.desc" rows="4" placeholder="画面描述">${esc(D.ied.desc)}</textarea></div>${useEn()?`<div class="cap" style="margin-top:10px">生图描述（英文）</div><div style="font-size:13px;line-height:1.55;color:var(--mute);white-space:pre-wrap;word-break:break-word;user-select:text;padding:2px 4px 10px">${D.ied.tr?'翻译中…':esc(D.ied.en)}</div>`:''}<div class="btns"><button class="btn ghost" data-act="close">取消</button><button class="btn ghost" data-act="imgeditsave">保存</button><button class="btn" data-act="imgeditgo">保存并重新生成</button></div>`);
     sheet();
-    if(!D.ied.en&&/[\u3400-\u9fff]/.test(D.ied.desc)){
+    if(useEn()&&!D.ied.en&&/[\u3400-\u9fff]/.test(D.ied.desc)){
       D.ied.tr=1;reSheet();
       const who=m.who||(m.from==='me'?'me':'char');
       const [a,w,ex]=picArgs(id,who,m.desc,m.from);
@@ -4156,7 +4160,12 @@ Object.assign(A,{
 {
   const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const FULLIOS=IOS&&(navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||!/Safari\//.test(navigator.userAgent));
-  if(IOS)document.documentElement.classList.add('ios');
+  if(IOS){
+    document.documentElement.classList.add('ios');
+    /* 苹果点输入框会自动放大页面（字号小于16时），这里禁掉 */
+    const mv=document.querySelector('meta[name="viewport"]');
+    if(mv&&!/maximum-scale/.test(mv.content))mv.content+=',maximum-scale=1';
+  }
   if(navigator.standalone===true)document.documentElement.classList.add('ios-app');
   if(IOS){
     /* 万一底部（上滑横线那一块）没被铺满，就让露出来的颜色跟当前画面一致：桌面用壁纸，应用里用页面底色 */
@@ -4178,9 +4187,14 @@ Object.assign(A,{
     }
     /* 添加到主屏幕后，iOS 报的高度会少一个顶部状态栏，改用 100vh（整屏） */
     document.documentElement.style.setProperty('--vh',(navigator.standalone===true&&!typing)?'100vh':h+'px');
+    /* 苹果弹键盘会把整页往上推：让画面跟着可见区域走，别跑到屏幕外面 */
+    if(IOS)document.documentElement.style.setProperty('--vtop',(typing&&window.visualViewport?Math.max(0,window.visualViewport.offsetTop||0):0)+'px');
   };
   fit();['resize','orientationchange'].forEach(t=>window.addEventListener(t,()=>{fit();setTimeout(fit,250)}));
-  if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
+  if(window.visualViewport){window.visualViewport.addEventListener('resize',fit);if(IOS)window.visualViewport.addEventListener('scroll',fit)}
+  /* 原本停在聊天最底下的，键盘弹出后还停在最底下 */
+  if(IOS)document.addEventListener('focusin',e=>{const t=e.target,bd=typeof cur!=='undefined'&&cur&&cur.chatId&&cur.el.querySelector('.bd');if(!bd||!t||!/^(INPUT|TEXTAREA)$/.test(t.tagName)||bd.contains(t)||!cur.el.contains(t))return;
+    if(bd.scrollHeight-bd.scrollTop-bd.clientHeight<120)[320,620].forEach(ms=>setTimeout(()=>{bd.scrollTop=bd.scrollHeight},ms))});
   if(IOS)document.addEventListener('focusout',()=>setTimeout(fit,120));
   document.addEventListener('focusin',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName))[200,500].forEach(ms=>setTimeout(()=>{fit();try{window.scrollTo(0,0)}catch(x){}},ms))});
 }
