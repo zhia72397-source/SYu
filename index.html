@@ -253,6 +253,7 @@ input[type=color]{height:42px;padding:3px;cursor:pointer}
 .loc .lt{padding:9px 12px;display:flex;flex-direction:column}
 .loc .lt small{opacity:1;color:var(--mute);display:block}
 .stke{font-size:56px;line-height:1.1}
+.gm{display:flex;align-items:center;justify-content:center;width:64px;height:64px}.gm.rps{font-size:54px;line-height:1}.gm svg{display:block}
 .stkm{display:block;width:104px;border-radius:12px}
 .callc{display:inline-flex;align-items:center;gap:6px}
 .narr{align-self:stretch;padding:2px 6px;font-family:var(--serif);font-size:15px;line-height:1.75;white-space:pre-wrap;word-break:break-word;color:var(--ink);text-align:left}
@@ -541,6 +542,7 @@ html.ios-app{min-height:calc(100% + env(safe-area-inset-top,0px))}
 
 /* round 17 */
 .tfb{margin-top:10px}
+.cardmsg.tf.rp{background:#e25b48!important;color:#fff!important}
 .cardmsg.tf .invb button,.cardmsg.kin .invb button{background:rgba(255,255,255,.22);color:inherit}
 .cardmsg.tf .invb .ok,.cardmsg.kin .invb .ok{background:#fff;color:#222}
 .m.me .mtime.side{margin:0 6px 2px 0}
@@ -639,6 +641,25 @@ html.ios-app{min-height:calc(100% + env(safe-area-inset-top,0px))}
 .fds{font-size:12px;color:#e8590c}.fds.done{color:#2b8a3e}.fds.ret{color:#868e96}.fds.wait{color:#e67700}
 .mtapp .bd{background:var(--bg)}
 .mtsr{display:flex;gap:8px;background:#ffd100;margin:-12px -16px 10px;padding:12px 16px}.mtsr input{flex:1;border:0;border-radius:99px;padding:10px 16px;background:#fff;color:#222;font-size:14px}.mtsr button{border:0;border-radius:99px;padding:0 16px;background:#222;color:#ffd100;font-weight:600}
+.app:has(>.bd.tbapp)>.hd{background:#fff0e6;color:#222}.bd.tbapp{background:#f4f4f4;padding:0 10px 14px}
+.tbsr{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid #ff5000;border-radius:999px;padding:3px 3px 3px 14px;margin:8px 0}.tbsr input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:14px;color:#222}.tbx{border:0;background:none;color:#999;display:flex}
+.tbgo{border:0;background:#ff5000;color:#fff;border-radius:999px;padding:8px 18px;font-size:14px;font-weight:600;flex:none}.tbgo:disabled{opacity:.4}.tbadd{border:0;background:#ffb000;color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;flex:1}.tbbar .tbadd+.tbgo{flex:1;padding:10px 18px}
+.tbto{display:flex;background:#fff1e8;color:#c24100;border-radius:10px;padding:8px 12px;font-size:12.5px;margin-bottom:8px}.tbto button{margin-left:auto;border:0;background:none;color:inherit;text-decoration:underline}
+.tbcats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 2px;background:#fff;border-radius:14px;padding:12px 4px;margin-bottom:8px}.tbcats button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:#333}.tbcats button span{font-size:24px;width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:#fff4ec}.tbcats button.on{color:#ff5000;font-weight:700}.tbcats button.on span{background:#ffdcc7}
+.tbgrid{display:flex;gap:8px;align-items:flex-start}.tbgrid>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.tbg{border:0;background:#fff;border-radius:12px;overflow:hidden;padding:0 0 8px;text-align:left;color:#222;width:100%}.tbimg{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;font-size:64px}.tbimg.sm{width:56px;height:56px;border-radius:10px;font-size:30px;flex:none}.tbimg.xl{height:132px;aspect-ratio:auto;font-size:62px}
+.tbgt{font-size:13px;padding:7px 8px 0;line-height:1.4}.tbgp{display:flex;align-items:baseline;gap:6px;padding:4px 8px 0}.tbgp b{color:#ff5000;font-size:17px}.tbgp i,.tbprice i,.tbcf i{font-style:normal;font-size:.7em}.tbgp small{color:#999;font-size:11px}
+.tbmore{display:block;margin:14px auto 0;border:1px solid #ff5000;background:#fff;color:#ff5000;border-radius:999px;padding:7px 22px;font-size:13px}.tbtip{text-align:center;color:#999;font-size:13px;padding:36px 0}
+.tbhero{margin:0 -10px;aspect-ratio:1.15;display:flex;align-items:center;justify-content:center;font-size:130px}.tbpad{background:#fff;color:#222;border-radius:14px;padding:14px;margin-top:8px}.tbpad h3{margin:6px 0;font-size:17px}.tbpad p{color:#777;font-size:13px;margin:4px 0}.tbprice{color:#ff5000;font-size:28px;font-weight:700}.tbprice small{float:right;color:#999;font-size:12px;font-weight:400}.tbshop{display:flex;align-items:center;gap:6px;border-top:1px solid #eee;margin-top:10px;padding-top:10px;font-size:13px}
+.tbo{background:#fff;color:#222;border-radius:14px;padding:12px;margin-top:8px}.tboh,.tbof{display:flex;justify-content:space-between;align-items:center;font-size:13px}.tboh span{color:#ff5000}.tbof{color:#999;font-size:12px;border-top:1px solid #eee;padding-top:8px}.tbof b{color:#222;font-size:14px}
+.tbol{display:flex;align-items:center;gap:10px;padding:8px 0}.tbol>div:not(.tbqty){flex:1;min-width:0}.tbol b{display:block;font-size:13.5px;font-weight:600}.tbol small{color:#999}.tbol em{font-style:normal;font-size:14px}.tbol.cart{background:#fff;color:#222;border-radius:14px;padding:10px;margin-top:8px}.tbol.cart em{color:#ff5000;font-weight:700}
+.tbchk{width:20px;height:20px;border-radius:50%;border:1.5px solid #ccc;background:#fff;color:#fff;display:flex;align-items:center;justify-content:center;flex:none;padding:0}.tbchk.on{background:#ff5000;border-color:#ff5000}.tbqty{display:flex;align-items:center;gap:8px}.tbqty button{width:26px;height:26px;border:0;border-radius:8px;background:#f2f2f2;color:#222;font-size:16px}
+.tbmsg{display:flex;gap:10px;align-items:center;background:#fff;color:#222;border-radius:14px;padding:10px;margin-top:8px}.tbmsg div{flex:1;min-width:0}.tbmsg b{display:block;font-size:14px}.tbmsg small{color:#888;font-size:12px}.tbmsg time{color:#bbb;font-size:11px;align-self:flex-start}
+.tbwho{display:flex;gap:10px;overflow-x:auto;padding:12px 0 2px}.tbwho button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;color:#666;opacity:.5;flex:none}.tbwho button.on{opacity:1;color:#ff5000;font-weight:700}.tbnote{width:100%;box-sizing:border-box;border:0;background:#f5f5f5;color:#222;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:13.5px}
+.tbbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;color:#222;border-top:1px solid #eee;padding:8px 14px}.tbbar b{color:#ff5000;font-size:18px}
+.tbbar:last-child{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+.tbnav{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid #eee;padding:6px 0 calc(env(safe-area-inset-bottom,0px) + 6px)}.tbnav button{position:relative;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#444}.tbnav button.on{color:#ff5000;font-weight:700}.tbnav em{position:absolute;top:-2px;left:calc(50% + 6px);background:#ff5000;color:#fff;font-style:normal;font-size:10px;border-radius:999px;padding:0 5px;line-height:15px}
+.cardmsg.tbcard{width:214px;padding:0;overflow:hidden;background:#fff;color:#222;border:1px solid #ffd9c4}.tbch{display:flex;justify-content:space-between;align-items:center;background:#ff5000;color:#fff;padding:8px 11px;font-size:12.5px}.tbch span{font-size:11px;background:rgba(255,255,255,.24);border-radius:999px;padding:1px 8px}.tbcp{position:relative}.tbcp em{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.5);color:#fff;font-style:normal;font-size:11px;border-radius:999px;padding:1px 8px}.tbcn{padding:8px 11px 0;font-size:13.5px;font-weight:600}.tbcm{margin:6px 11px 0;background:#fff4ec;color:#8a4a2a;border-radius:8px;padding:6px 8px;font-size:12px}.tbcf{display:flex;justify-content:space-between;align-items:baseline;padding:7px 11px 9px}.tbcf small{color:#bbb;font-size:11px}.tbcf b{color:#ff5000;font-size:17px}
 .mtto{display:flex;align-items:center;gap:6px;background:#fff7d6;color:#7a5b00;border-radius:12px;padding:8px 12px;font-size:12.5px;margin-bottom:10px}.mtto button{margin-left:auto;border:0;background:none;color:inherit;text-decoration:underline}
 .mtcats{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}.mtcats::-webkit-scrollbar{display:none}.mtcats button{flex:none;border:0;border-radius:99px;padding:7px 14px;background:var(--surface);color:var(--ink);font-size:13px}.mtcats .on{background:#ffd100;color:#222;font-weight:600}
 .mtst{display:flex;gap:12px;width:100%;text-align:left;background:var(--surface);border:0;border-radius:16px;padding:12px;margin-bottom:10px;position:relative;color:var(--ink)}
@@ -1004,6 +1025,7 @@ const P={
   reply:'M9 14L4 9l5-5|M20 20v-7a4 4 0 0 0-4-4H4',
   mobile:'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z|M12 18h.01',
   edit:'M12 20h9|M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
+  store:'M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',
   cart:'M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z|M3 6h18|M16 10a4 4 0 0 1-8 0',
   music:'M9 18V5l12-2v13|M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z|M21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'
 };
@@ -1323,6 +1345,7 @@ function cfg(o){
   if(!o.tr)o.tr={on:false,lang:'en'};
   if(o.tAware==null)o.tAware=true;
   if(o.members&&o.memX==null)o.memX=true;
+  if(o.members&&!o.sum)o.sum={on:false,every:100,last:0};
   if(o.tr.on==null)o.tr.on=false;
   if(!o.tr.lang||o.tr.lang==='zh')o.tr.lang='en';
   if(!o.bub)o.bub={me:'',meInk:'',bot:'',botInk:'',shape:'round',size:14,bg:'',bgImg:'',timePos:'off'};
@@ -1365,7 +1388,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let toolsOpen=false;
 const ccfg=id=>{const o=gById(id)||fById(id);return o?cfg(o):null};
 const fmtDur=s=>{s=Math.max(0,Math.round(s||0));const p=n=>String(n).padStart(2,'0');return p(Math.floor(s/60))+':'+p(s%60)};
-const STK=[['😊','开心'],['😭','大哭'],['😡','生气'],['🥺','委屈'],['😴','困了'],['🤔','思考'],['😘','亲亲'],['🙄','白眼'],['😂','笑死'],['👍','好的'],['🙏','拜托'],['💤','晚安']];
+const STK=[['🎲','骰子','dice'],['✊','猜拳','rps'],['😊','开心'],['😭','大哭'],['😡','生气'],['🥺','委屈'],['😴','困了'],['🤔','思考'],['😘','亲亲'],['🙄','白眼'],['😂','笑死'],['👍','好的'],['🙏','拜托'],['💤','晚安']];
 const WDAY='日一二三四五六';
 function nowStr(cid){
   const oc=cid&&(gById(cid)||fById(cid));
@@ -1414,13 +1437,15 @@ function histText(m,g){
   switch(m.type){
     case 'img':t='[发送了一张图片]';break;
     case 'textpic':t=`[图片：${m.desc}]`;break;
-    case 'transfer':t=`[转账 ¥${m.amount}${m.note?'，备注：'+m.note:''}${m.from==='me'?(m.st==='got'?'（对方已收款）':m.st==='ret'?'（对方已退回）':'（对方还没处理）'):(m.st==='got'?'（用户已收款）':m.st==='ret'?'（用户已退回）':'（用户还没处理）')}]`;break;
-    case 'sticker':t=`[表情：${m.name}]`;break;
+    case 'rp':t=rpTx(m);break;
+    case 'transfer':t=`[转账${m.to?'给'+((fById(m.to)||{name:'?'}).name):''} ¥${m.amount}${m.note?'，备注：'+m.note:''}${m.from==='me'?(m.st==='got'?'（对方已收款）':m.st==='ret'?'（对方已退回）':'（对方还没处理）'):(m.st==='got'?'（用户已收款）':m.st==='ret'?'（用户已退回）':'（用户还没处理）')}]`;break;
+    case 'sticker':t=m.game?gmTx(m):`[表情：${m.name}]`;break;
     case 'voice':t=`[语音 ${m.dur||1}秒：${m.text}]`;break;
     case 'invite':t=`[线下邀请：${m.text}（${m.st==='ok'?'用户已接受':m.st==='no'?'用户已拒绝':'用户还没回应'}）]`;break;
     case 'loc':t=`[位置：${m.place}${m.addr?'（'+m.addr+'）':''}]`;break;
     case 'fcard':t=`[用户分享了一个论坛网友的主页：网名「${m.fname}」${m.bio?'，签名：'+m.bio:''}${m.style?'，大致是：'+m.style:''}${m.last?'，TA 给用户发的私信是：“'+m.last+'”':''}]`;break;
     case 'food':t=mtFoodHist(m);break;
+    case 'tb':t=tbHist(m);break;
     case 'kin':t=`[亲属卡，每月额度 ¥${m.limit}${m.from==='me'?(m.st==='got'?'（对方已接收）':m.st==='ret'?'（对方已退回）':m.st==='wait'?'（对方还没处理）':''):(m.st==='got'?'（用户已接收）':m.st==='ret'?'（用户已退回）':'（用户还没处理）')}]`;break;
     case 'peek':{const r=m.rec||{};t=`[你刚才把用户的手机拿来翻看了：${(r.steps||[]).map(x=>x.at+'（'+x.say+'）').join('；')}。你的记录：${r.note||''}]`;break}
     case 'call':if(m.missed){t=`[${m.from==='me'?'用户':'你'}打来${m.kind==='video'?'视频':'语音'}通话，对方没接/拒绝了]`;break}t=`[${m.kind==='video'?'视频':'语音'}通话 ${fmtDur(m.dur)}${m.lines&&m.lines.length?'，通话内容：'+m.lines.map(l=>(l.me?S.me.name:'对方')+'：'+l.text).join(' / '):''}]`;break;
@@ -1503,6 +1528,7 @@ function sysPrompt00(id){
 - 绝对禁止：长篇大论、列点分条、总结陈词、鸡汤说教、解释自己的情绪、复述设定、“我会一直陪着你”这类空话、反复提同一件事；
 - 严禁输出任何思考过程、分析、思维链、<think>标签或括号里的内心推理，只输出真正发出去的聊天消息。
 可以单独占一行发这些特殊消息（偶尔用，别滥用）：
+[骰子] 或 [猜拳]（玩游戏、打赌、比大小、决定谁请客时用，点数和手势由系统随机决定；只写标记本身，不要自己写结果，也不要在同一轮里猜结果）
 [表情:名称]（可用：${allStk(id).map(x=>x.name).join('、')}）
 [转账:金额|备注]（你想转钱给用户时用）
 ${(!g&&c.peekInit)?'[查手机]（你想把用户的手机拿过来翻看时，单独一行写这个，要有理由，比如吃醋、起疑、好奇、想看看TA在和谁聊；用户主动说“你看我手机”“给你看手机”时，你愿意就写这一行，不愿意就像平常一样用话回应、不要写；别频繁用，用过之后一段时间内别再提）\n':''}${(!g&&c.callInit)?'[语音通话] 或 [视频通话]（你想主动给用户打电话/视频时，单独一行写这个；确实有想说话的理由时才打，不要频繁打，用户没接或拒绝后别马上再打）\n':''}[亲属卡:每月额度]（你想送用户一张亲属卡时用，只写数字）
@@ -1516,9 +1542,9 @@ ${!g?'[保存图片]（你真心喜欢聊天里最近的那张图——用户发
 [引用:被引用那句话里的几个原字]你的回复正文（像微信里长按“引用”：用户连发好几条、或你要回应较早的某一句、或要特别点出某句话时，就这样写，引用的几个字必须是那条消息里真有的原文；聊天中要经常、自然地用到，一轮回复里一般引用一两次就够，不要每句都引用）
 [收款]（收下用户最近发来的转账或亲属卡）
 [退回]（不想收、退回用户最近发来的转账或亲属卡）
-${!g?mtPromptInfo()+'\n':''}[改签名:新的个性签名]（偶尔心情变了、或用户提起时才改）
-[改网名:新的网名]（很少用）${g?'':'\n[发朋友圈:朋友圈文字]（想发朋友圈时单独占一行写这个，只有写了这一行才会真的发出去；光在聊天里说“我发了”不算。发不发由你的人设和此刻心情决定，不想发就别发，也别频繁发）\n[发朋友圈:朋友圈文字|配图:画面描述]（只有确实适合配图时才加配图部分，大多数朋友圈不配图）\n[发朋友圈:朋友圈文字|用户的图]（用户发了图片并让你发朋友圈时必须用这个，会原样把用户发的那张图发出去；这种情况下不要写“配图:”，不要重新画）\n配图里有人时可再加 |人物:本人、用户、朋友名（可多选，朋友名只能写你认识的人：'+(FR().filter(x=>x.id!==id).slice(0,8).map(x=>x.name).join('、')||'无')+'），用来决定画谁的脸；不写就按画面描述判断'}${((S.settings.img.provider==='gpt'?S.settings.img.gpt:S.settings.img.nai)||{}).key?'\n[换头像:新头像的画面描述]\n[换我的头像:给用户换的头像画面描述]（用户发了照片想换头像时优先用用户的图；只在合适时才用）':''}${c.invite&&!g?'\n[邀请线下:一句话说明想去哪、做什么]（只在你们已经要见面的那一刻才发：比如你已经到了对方面前/楼下、对方刚说“我到了/马上到”、两人已经约好并且此刻就碰头。不要提前很久邀请，不要因为想念或闲聊就发；发过一次对方还没回应就别重复，被拒绝就自然带过）':''}`;
-  s+=g?`\n\n【群聊格式】这是群聊「${g.name}」，成员：${members.map(m=>m.name).join('、')}。让合适的成员接话，每条消息单独一行，格式为「名字：内容」，可以多人多条。\n群里的身份：用户（${me.name}）是群主${(g.admins||[]).length?'；管理员：'+g.admins.map(x=>(fById(x)||{name:'?'}).name).join('、'):''}${Object.keys(g.titles||{}).filter(k=>g.titles[k]).length?'；头衔：'+Object.keys(g.titles).filter(k=>g.titles[k]).map(k=>(k==='me'?me.name:(fById(k)||{name:'?'}).name)+'「'+g.titles[k]+'」').join('、'):''}。${(g.admins||[]).length?'只有管理员可以改头衔：管理员想给某人（可以是用户或任何成员）改头衔时，单独写一行 [改头衔:成员名:新头衔]（不超过8个字，偶尔、顺着气氛才用，别频繁）。':''}${c.invite?'\n想邀请大家线下见面时（只在你们已经要碰头的那一刻），由一个成员单独一行发 [邀请线下:一句话说明去哪、做什么]，其他成员不要重复发；对方没回应前别再发。':''}`:`\n\n每条消息单独一行，不要加角色名前缀。`;
+${!g?mtPromptInfo()+'\n'+tbPromptInfo()+'\n':''}[改签名:新的个性签名]（偶尔心情变了、或用户提起时才改）
+[改网名:新的网名]（很少用）${g?'\n群里也能发朋友圈：下面发朋友圈的写法前面要加名字，写成「名字：[发朋友圈:…]」，谁发就写谁；用户在群里让谁发朋友圈、谁答应发，就必须同时写这一行。':''}${'\n[发朋友圈:朋友圈文字]（想发朋友圈时单独占一行写这个，只有写了这一行才会真的发出去；光在聊天里说“我发了”不算。发不发由你的人设和此刻心情决定，不想发就别发，也别频繁发）\n[发朋友圈:朋友圈文字|配图:画面描述]（只有确实适合配图时才加配图部分，大多数朋友圈不配图）\n[发朋友圈:朋友圈文字|用户的图]（用户发了图片并让你发朋友圈时必须用这个，会原样把用户发的那张图发出去；这种情况下不要写“配图:”，不要重新画）\n配图里有人时可再加 |人物:本人、用户、朋友名（可多选，朋友名只能写你认识的人：'+(FR().filter(x=>x.id!==id).slice(0,8).map(x=>x.name).join('、')||'无')+'），用来决定画谁的脸；不写就按画面描述判断'}${((S.settings.img.provider==='gpt'?S.settings.img.gpt:S.settings.img.nai)||{}).key?'\n[换头像:新头像的画面描述]\n[换我的头像:给用户换的头像画面描述]（用户发了照片想换头像时优先用用户的图；只在合适时才用）':''}${c.invite&&!g?'\n[邀请线下:一句话说明想去哪、做什么]（只在你们已经要见面的那一刻才发：比如你已经到了对方面前/楼下、对方刚说“我到了/马上到”、两人已经约好并且此刻就碰头。不要提前很久邀请，不要因为想念或闲聊就发；发过一次对方还没回应就别重复，被拒绝就自然带过）':''}`;
+  s+=g?`\n\n【群聊格式】这是群聊「${g.name}」，成员：${members.map(m=>m.name).join('、')}。让合适的成员接话，每条消息单独一行，格式为「名字：内容」，可以多人多条。\n成员也可以在群里发红包：「名字：[红包:拼手气|总金额|个数|祝福语]」或「名字：[红包:普通|单个金额|个数|祝福语]」。过节、庆祝、打赌输了、哄人时按人设来，别频繁发。\n群里的身份：用户（${me.name}）是群主${(g.admins||[]).length?'；管理员：'+g.admins.map(x=>(fById(x)||{name:'?'}).name).join('、'):''}${Object.keys(g.titles||{}).filter(k=>g.titles[k]).length?'；头衔：'+Object.keys(g.titles).filter(k=>g.titles[k]).map(k=>(k==='me'?me.name:(fById(k)||{name:'?'}).name)+'「'+g.titles[k]+'」').join('、'):''}。${(g.admins||[]).length?'只有管理员可以改头衔：管理员想给某人（可以是用户或任何成员）改头衔时，单独写一行 [改头衔:成员名:新头衔]（不超过8个字，偶尔、顺着气氛才用，别频繁）。':''}${c.invite?'\n想邀请大家线下见面时（只在你们已经要碰头的那一刻），由一个成员单独一行发 [邀请线下:一句话说明去哪、做什么]，其他成员不要重复发；对方没回应前别再发。':''}`:`\n\n每条消息单独一行，不要加角色名前缀。`;
   if(!g&&!noTh)s+=thPrompt(c);
   if(!g)s+=trPrompt(c);
   return s;
@@ -1596,9 +1622,19 @@ function repBtn(id){
 const refreshChat=id=>{if(inChat(id))render()};
 function parseLine0(text,cid){
   let m;
+  if(/^\[(?:掷)?骰子(?:\s*[:：][^\]]*)?\]$/.test(text))return stkMsg({name:'骰子',emoji:'🎲',game:'dice'});
+  if(/^\[猜拳(?:\s*[:：][^\]]*)?\]$/.test(text))return stkMsg({name:'猜拳',emoji:'✊',game:'rps'});
+  if((m=text.match(/^\[(?:发)?红包\s*[:：]\s*(.+?)\]$/))){
+    const g=gById(cid);if(!g)return{skip:true};
+    const ps=m[1].split(/[|｜]/).map(x=>x.trim()).filter(Boolean),mode=ps.some(x=>/^普通/.test(x))?'normal':'luck';
+    const rest=ps.filter(x=>!/^(拼手气|普通)(红包)?$/.test(x)),isN=x=>/^[¥￥]?\s*\d+(\.\d+)?\s*[元个份]?$/.test(x),ns=rest.filter(isN).map(x=>parseFloat(x.replace(/[¥￥]/,'')));
+    const c=Math.round((ns[0]||0)*100),n=Math.min(100,Math.max(1,Math.floor(ns[1]||g.members.length)));
+    if(!(c>0)||(mode==='luck'&&c<n))return{skip:true};
+    return{type:'rp',mode,count:n,total:((mode==='luck'?c:c*n)/100).toFixed(2),note:rest.filter(x=>!isN(x)).join(' ')||'恭喜发财，大吉大利',shares:rpShares(mode,c,n),got:{}};
+  }
   if((m=text.match(/^\[表情\s*[:：]\s*(.+?)\]$/))){
     const nm=m[1].trim(),all=allStk(cid),s=all.find(x=>x.name===nm)||all.find(x=>x.name.indexOf(nm)>=0||nm.indexOf(x.name)>=0);
-    return s?{type:'sticker',name:s.name,emoji:s.emoji,src:s.src}:{skip:true};
+    return s?stkMsg(s):{skip:true};
   }
   if((m=text.match(/^\[转账\s*[:：]\s*([\d.]+)\s*(?:[|｜]\s*(.*))?\]$/)))return{type:'transfer',amount:(+m[1]).toFixed(2),note:(m[2]||'').trim(),st:'wait'};
   if((m=text.match(/^\[位置\s*[:：]\s*(.+?)\]$/)))return{type:'loc',place:m[1].trim(),addr:''};
@@ -1617,6 +1653,7 @@ function parseLine0(text,cid){
   if(/^\[(语音|视频)通话\]$/.test(text))return{act:'call',kind:/视频/.test(text)?'video':'voice'};
   if((m=text.match(/^\[点外卖\s*[:：]\s*(.+?)\]$/))){const o=mtParse(m[1]);return o?Object.assign({type:'food',mode:'gift',st:'got'},o):{skip:true}}
   if((m=text.match(/^\[代付\s*[:：]\s*(.+?)\]$/))){const o=mtParse(m[1]);return o?Object.assign({type:'food',mode:'pay',st:'wait'},o):{skip:true}}
+  {const o=tbParse(text);if(o)return o}
   if(/^\[同意代付\]$/.test(text))return{act:'fpay'};
   if(/^\[拒绝代付\]$/.test(text))return{act:'fno'};
   if(/^\[收款\]$/.test(text))return{act:'accept'};
@@ -1687,10 +1724,10 @@ async function deliver(id,out,offMode){
     }else if(it.act==='call'){
       if(!(fById(id)||{}).callInit&&!(cfg(fById(id)||{}).callInit)){}else incomingCall(id,it.kind);
     }else if(it.act==='accept'||it.act==='refuse'){
-      const tf=arr.slice().reverse().find(x=>(x.type==='transfer'||x.type==='kin')&&x.from==='me'&&x.st==='wait'),ok=it.act==='accept';
-      if(tf){tf.st=ok?'got':'ret';const nm=dn(f||{name:'对方'});arr.push({id:uid(),type:'sys',text:tf.type==='kin'?`${nm}${ok?'已接收':'已退回'}亲属卡`:`${nm}${ok?'已收款':'已退回'} ¥${tf.amount}`,t:Date.now()});save();refreshChat(id);setTyping(id,true)}
+      const tf=arr.slice().reverse().find(x=>(x.type==='transfer'||x.type==='kin')&&x.from==='me'&&x.st==='wait'&&(!g||!x.to||x.to===it.from)),ok=it.act==='accept';
+      if(tf){tf.st=ok?'got':'ret';const nm=dn(f||fById(it.from)||{name:'对方'});arr.push({id:uid(),type:'sys',text:tf.type==='kin'?`${nm}${ok?'已接收':'已退回'}亲属卡`:`${nm}${ok?'已收款':'已退回'} ¥${tf.amount}`,t:Date.now()});save();refreshChat(id);setTyping(id,true)}
     }else if(it.act==='fpay'||it.act==='fno'){
-      const fm=arr.slice().reverse().find(x=>x.type==='food'&&x.mode==='pay'&&x.from==='me'&&x.st==='wait'),ok=it.act==='fpay';
+      const fm=arr.slice().reverse().find(x=>(x.type==='food'||x.type==='tb')&&x.mode==='pay'&&x.from==='me'&&x.st==='wait'),ok=it.act==='fpay';
       if(fm){fm.st=ok?'got':'ret';if(ok)fm.pt=Date.now();arr.push({id:uid(),type:'sys',text:`${dn(f||{name:'对方'})}${ok?'已代付':'拒绝了代付'} ¥${fm.total}`,t:Date.now()});save();refreshChat(id);setTyping(id,true)}
     }else if(it.act==='recall'){
       const k=arr.map(x=>x.from!=='me'&&x.type!=='sys'&&!x.act&&!x.recalled).lastIndexOf(true);
@@ -1704,6 +1741,7 @@ async function deliver(id,out,offMode){
     }else if(it.act==='sign'||it.act==='nick'||it.act==='av'||it.act==='myav'){
       await charChange(id,it);setTyping(id,true);
     }else{
+      if(it.type==='rp'){it.id=uid();setTimeout(()=>rpAuto(id,it.id),1200)}
       if(it.scenes){
         const scs=it.scenes;delete it.scenes;it.imgs=[];
         for(let k=0;k<scs.length;k++){
@@ -1759,7 +1797,7 @@ async function reply(id){
   busy[id]=0;setTyping(id,false);repBtn(id);
   if(!ok)refreshChat(id);
   if(ok&&cur&&cur.stack[cur.stack.length-1].isOff)refreshChat(id);
-  if(ok&&f)autoSum(f.id);if(ok&&!f&&g)(g.members||[]).forEach(x=>autoSum(x));if(ok)autoOff(id);if(ok)momTick();
+  if(ok&&f)autoSum(f.id);if(ok&&!f&&g){autoGSum(id);(g.members||[]).forEach(x=>autoSum(x))}if(ok)autoOff(id);if(ok)momTick();
 }
 
 /* ===== 记忆总结：角色第一人称日记式 ===== */
@@ -1799,7 +1837,7 @@ function sumMemSys(f,who,old){
 }
 function grpPend(f){
   const gl=(f.sum&&f.sum.gl)||{};
-  return GR().filter(g=>g.memX!==false&&(g.members||[]).indexOf(f.id)>=0).map(g=>{const all=real(g.id).filter(m=>!m.off),from=+gl[g.id]||0;return{g,all,ms:all.slice(from)}}).filter(x=>x.ms.length);
+  return GR().filter(g=>g.memX!==false&&!(g.sum&&g.sum.on)&&(g.members||[]).indexOf(f.id)>=0).map(g=>{const all=real(g.id).filter(m=>!m.off),from=+gl[g.id]||0;return{g,all,ms:all.slice(from)}}).filter(x=>x.ms.length);
 }
 const MEM_CATS=['核心记忆','重点','日常','羁绊'],MEM_COL={'核心记忆':'#7b6cf6','重点':'#f08a3c','日常':'#2fa39a','羁绊':'#e0568a'};
 const MEM_MAP={'核心记忆':'核心记忆','重点':'重点','日常':'日常','羁绊':'羁绊','今日记录':'日常','情感变化':'羁绊','未来延续':'重点'};
@@ -1861,6 +1899,36 @@ async function sumMem(f,ms,a,b){
   save();
   return 1;
 }
+/* 群聊总结：一次调用，按成员分别写进各自的记忆 */
+const gReal=id=>real(id).filter(m=>!m.off);
+async function sumGroup(g){
+  const all=real(g.id),n=all.length,ms=all.slice(Math.min(+g.sum.last||0,n)).filter(m=>!m.off).slice(-300);
+  const mem=(g.members||[]).map(fById).filter(Boolean);
+  if(ms.length<2||!mem.length)throw new Error('还没有新的聊天可以总结');
+  const who=(S.accounts.find(x=>x.id===mem[0].acc)||S.me).name;
+  const tx=ms.map(m=>(m.from==='me'?who:(fById(m.from)||{name:'?'}).name)+'：'+histText(m,true)).join('\n');
+  const people=mem.map(f=>`〔${f.name}〕人设：${String(f.persona||'（无）').slice(0,600)}\n已有记忆（避免重复）：\n${(S.memory[f.id]||[]).slice(-15).map(memTx).join('\n')||'（无）'}`).join('\n\n');
+  const sys=sumMemSys({name:'每位群成员'},who,'见下方各成员')+`\n\n这次整理的是群聊「${g.name||'群聊'}」。群成员：${mem.map(f=>f.name).join('、')}。给每位成员分别整理一份，各自用自己的第一人称和语气，只写本人在群里经历或看到的事。每份开头单独一行写「=== 成员名 ===」，下面照上面的分区格式写；某位成员没有值得记的就只写名字行。\n\n${people}`;
+  const out=String(await callChat([{role:'system',content:sys},{role:'user',content:'以下是需要整理进记忆的群聊：\n'+tx}],Math.min(8000,2000+mem.length*1200))||'');
+  const parts=out.split(/^[ \t#*]*={2,}[ \t]*(.+?)[ \t]*={2,}[ \t*]*$/m),now=Date.now();
+  const q=ms.map(m=>m.t).filter(Boolean),et=q.length?[Math.min(...q),Math.max(...q)]:undefined;
+  let done=0;
+  for(let i=1;i<parts.length;i+=2){
+    const nm=parts[i].replace(/[〔〕【】*]/g,'').trim(),f=mem.find(x=>x.name===nm),sp=f&&memSplit(parts[i+1]||'');if(!sp)continue;
+    const L=S.memory[f.id]||(S.memory[f.id]=[]);
+    sp.forEach(y=>L.push({id:uid(),title:y.title||'',text:y.text,cat:y.cat,td:1,on:true,t:now,et}));done++;
+  }
+  if(!done)throw new Error('没有整理出有效内容，请重试');
+  mem.forEach(f=>{cfg(f);(f.sum.gl||(f.sum.gl={}))[g.id]=gReal(g.id).length});
+  g.sum.last=n;save();return done;
+}
+async function autoGSum(gid,now){
+  const g=gById(gid);if(!g||busy['m'+gid])return;cfg(g);
+  if(!now&&(!g.sum.on||real(gid).length-g.sum.last<Math.max(10,+g.sum.every||100)))return;
+  busy['m'+gid]=1;if(now)render();
+  try{const n=await sumGroup(g);toast((now?'':'已自动总结，')+'已写入 '+n+' 位成员的记忆')}catch(e){toast((now?'失败：':'自动总结失败：')+e.message)}
+  busy['m'+gid]=0;if(cur)render();
+}
 async function autoSum(fid){
   const f=fById(fid);if(!f)return;cfg(f);const s=f.sum;if(!s.on||busy['m'+fid])return;
   const all=real(fid),n=all.length,every=Math.max(10,+s.every||100);
@@ -1875,7 +1943,7 @@ async function autoSum(fid){
 let wxTab='chats';
 const lastMsg=id=>{const a=S.chats[id];return a&&a[a.length-1]};
 const fmtT=t=>{const d=new Date(t),n=new Date(),p=x=>String(x).padStart(2,'0');return d.toDateString()===n.toDateString()?`${p(d.getHours())}:${p(d.getMinutes())}`:`${d.getMonth()+1}/${d.getDate()}`};
-const prev=m=>{if(!m)return '';if(m.recalled)return '撤回了一条消息';switch(m.type){case 'voice':return '[语音] '+m.dur+'"';case 'img':return '[图片]';case 'textpic':return '[图片] '+m.desc;case 'transfer':return '[转账] ¥'+m.amount;case 'sticker':return '[表情] '+m.name;case 'loc':return '[位置] '+m.place;case 'kin':return '[亲属卡]';case 'food':return '[外卖] '+m.store;case 'fcard':return '[主页] '+m.fname;case 'peek':return '[查看了你的手机]';case 'invite':return '[线下邀请]';case 'call':return (m.kind==='video'?'[视频通话] ':'[语音通话] ')+fmtDur(m.dur);}return m.off?'[线下] '+(m.text||''):(m.text||'')};
+const prev=m=>{if(!m)return '';if(m.recalled)return '撤回了一条消息';if(m.game)return m.game==='dice'?'[骰子]':'[猜拳]';switch(m.type){case 'voice':return '[语音] '+m.dur+'"';case 'img':return '[图片]';case 'textpic':return '[图片] '+m.desc;case 'transfer':return '[转账] ¥'+m.amount;case 'rp':return '[红包] '+m.note;case 'sticker':return '[表情] '+m.name;case 'loc':return '[位置] '+m.place;case 'kin':return '[亲属卡]';case 'food':return '[外卖] '+m.store;case 'tb':return '[淘宝] '+m.items[0].n;case 'fcard':return '[主页] '+m.fname;case 'peek':return '[查看了你的手机]';case 'invite':return '[线下邀请]';case 'call':return (m.kind==='video'?'[视频通话] ':'[语音通话] ')+fmtDur(m.dur);}return m.off?'[线下] '+(m.text||''):(m.text||'')};
 function chatList(){
   const items=FR().map(f=>({id:f.id,o:f,g:0})).concat(GR().map(g=>({id:g.id,o:g,g:1}))).map(x=>Object.assign(x,{l:lastMsg(x.id)})).filter(x=>x.l||x.g).sort((a,b)=>((+!!b.o.pin)-(+!!a.o.pin))||((b.l?b.l.t:0)-(a.l?a.l.t:0)));
   if(!items.length)return `<div class="empty">${ic('chat',34,1.3)}<p>还没有聊天</p><small>点右上角 + 添加好友，或发起群聊</small></div>`;
@@ -1919,12 +1987,14 @@ function bubBody(m){
     case 'img':
       return{c:'imgb',h:`<img class="pic" data-act="zoom" data-mid="${m.id}" src="${m.src}" alt="图片">`};
     case 'textpic':return{c:'cm',h:`<div class="cardmsg tpic" data-act="tpicact" data-mid="${m.id}"><div class="tpd">${esc(m.desc)}</div><small>${ic('image',13)} ${m.genning?'生图中…请稍候':(m.genFail?('失败：'+(m.genErr||'未知原因')+' · 点此重试'):'等待生图…')}</small></div>`};
-    case 'transfer':return{c:'cm',h:`<div class="cardmsg tf" data-act="tfc" data-mid="${m.id}"><small>${ic('wallet',14)} 转账</small><div class="amt">¥${esc(m.amount)}</div><div class="nt">${esc(m.note||'转账')}</div><div class="st">${m.st==='got'?(m.from==='me'?'对方已收款':'已收款'):m.st==='ret'?'已退回':(m.from==='me'?'待对方收款':'待处理')}</div></div>`};
-    case 'sticker':return{c:'cm',h:m.src?`<img class="stkm" referrerpolicy="no-referrer" src="${m.src}" alt="${esc(m.name)}">`:`<div class="stke">${esc(m.emoji||'🙂')}</div>`};
+    case 'rp':return{c:'cm',h:`<div class="cardmsg tf rp" data-act="rpopen" data-mid="${m.id}"><small>${ic('wallet',14)} ${m.mode==='luck'?'拼手气红包':'普通红包'}</small><div class="nt" style="font-size:16px;margin:6px 0">${esc(m.note)}</div><div class="st">${m.shares.length?'查看红包':'已被领完'}</div></div>`};
+    case 'transfer':return{c:'cm',h:`<div class="cardmsg tf" data-act="tfc" data-mid="${m.id}"><small>${ic('wallet',14)} 转账</small><div class="amt">¥${esc(m.amount)}</div><div class="nt">${m.to?'给'+esc(rpName(m.to))+' · ':''}${esc(m.note||'转账')}</div><div class="st">${m.st==='got'?(m.from==='me'?'对方已收款':'已收款'):m.st==='ret'?'已退回':(m.from==='me'?'待对方收款':'待处理')}</div></div>`};
+    case 'sticker':return{c:'cm',h:m.game?gmHtml(m):m.src?`<img class="stkm" referrerpolicy="no-referrer" src="${m.src}" alt="${esc(m.name)}">`:`<div class="stke">${esc(m.emoji||'🙂')}</div>`};
     case 'loc':return{c:'cm',h:`<div class="cardmsg loc"><div class="lm">${ic('pin',26,1.5)}</div><div class="lt"><b>${esc(m.place)}</b>${m.addr?`<small>${esc(m.addr)}</small>`:''}</div></div>`};
     case 'peek':{const r=m.rec||{};return{c:'cm',h:`<div class="cardmsg peekc" data-act="peeklog" data-mid="${m.id}"><small>${ic('mobile',14)} 查手机</small><b>${m.from==='me'?'你':esc(dn(fById(m.from)||{name:'对方'}))}查看了${m.from==='me'?'对方':'你'}的手机</b><div class="st">翻了 ${(r.steps||[]).length} 处 · 点击查看记录</div></div>`}}
     case 'fcard':return{c:'cm',h:`<div class="cardmsg fcd"><div class="fcr"><span class="foav" style="width:42px;height:42px;background:${FO_COL[foHash(m.fname)%FO_COL.length]};color:#fff;font-size:18px">${esc(String(m.fname||'?').slice(0,1))}</span><div class="fct"><b>${esc(m.fname)}</b><small>${esc(m.bio||'这个人很神秘')}</small></div></div><div class="fcf">论坛主页</div></div>`};
     case 'food':return{c:'cm',h:mtCardHtml(m)};
+    case 'tb':return{c:'cm',h:tbCardHtml(m)};
     case 'kin':return{c:'cm',h:`<div class="cardmsg kin"><small>${ic('card',14)} 亲属卡</small><div class="amt">¥${esc(m.limit)}<em>/月</em></div><div class="nt">${m.from==='me'?'送给对方的亲属卡':'送你一张亲属卡'}</div><div class="st">${m.st==='ret'?'已退回':m.st==='wait'?(m.from==='me'?'待对方接收':'待处理'):'已接收'}</div></div>${m.from!=='me'&&m.st==='wait'?`<div class="tfact"><span>收到亲属卡 ¥${esc(m.limit)}/月</span><div><button data-act="kinno" data-mid="${m.id}">退回</button><button class="ok" data-act="kinok" data-mid="${m.id}">接收</button></div></div>`:''}`};
     case 'invite':return{c:'cm',h:`<div class="cardmsg inv"><small>${ic('pin',14)} 线下邀请</small><div class="nt">${esc(m.text)}</div>${m.st==='wait'?`<div class="invb"><button data-act="invno" data-mid="${m.id}">拒绝</button><button class="ok" data-act="invok" data-mid="${m.id}">接受</button></div>`:`<div class="st">${m.st==='ok'?'已接受':'已拒绝'}</div>`}</div>`};
     case 'call':return{c:'',h:`<span class="callc" data-act="calllog" data-mid="${m.id}">${ic(m.kind==='video'?'video':'call',16)} ${m.kind==='video'?'视频':'语音'}通话 ${m.missed?(m.from==='me'?'已取消':'未接听'):fmtDur(m.dur)}</span>`};
@@ -1994,9 +2064,9 @@ function infoPage(id){
     const trSec=`<div class="card list">${sw('消息翻译',P+'.tr.on')}</div>${o.tr&&o.tr.on?`<div class="card pad"><div class="trdd"><button class="trdd-btn" data-act="trddtog">${esc(curN)} <span class="trdd-arr">▾</span></button>${D.trOpen?`<div class="trdd-list">${TR_OPTS.map(([k,n])=>`<button class="trdd-item ${curL===k?'on':''}" data-act="trlang" data-v="${k}">${n}</button>`).join('')}</div>`:''}</div></div>`:''}`;
     const ctx=`<div class="cap">对话</div><div class="card pad">${inp('上下文读取条数',P+'.ctx',{type:'number',attrs:'min="2" max="500"'})}</div>`;
     let sum='',imgrow='';
+    {const s=o.sum,pending=Math.max(0,real(id).length-s.last),bs=busy['m'+id];
+      sum=`<div class="cap">记忆总结</div><div class="card list">${sw('自动总结记忆',P+'.sum.on')}</div><div class="card pad">${inp('每多少条总结一次',P+'.sum.every',{type:'number',attrs:'min="10" step="10"'})}<div class="mfoot" style="margin-top:12px"><small>已累计 ${pending} 条未总结</small><button class="btn ghost sm" data-act="sumnow" data-id="${id}" ${bs?'disabled':''}>${bs?'总结中…':'立即总结'}</button></div></div>`;}
     if(f){
-      const s=f.sum,pending=Math.max(0,real(id).length-s.last),bs=busy['m'+id];
-      sum=`<div class="cap">记忆总结</div><div class="card list">${sw('自动总结记忆',P+'.sum.on')}</div><div class="card pad">${inp('每多少条总结一次',P+'.sum.every',{type:'number',attrs:'min="10" step="10"'})}<div class="mfoot" style="margin-top:12px"><small>已累计 ${pending} 条未总结</small><button class="btn ghost sm" data-act="sumnow" data-id="${id}" ${bs?'disabled':''}>${bs?'总结中…':'立即总结'}</button></div></div>`;
       imgrow=`<div class="cap">生图</div><div class="card list"><button class="row" data-act="imginfo" data-id="${id}"><span class="mi">${ic('image',19)}</span><div class="grow"><b>生图设置</b><small>角色外貌与锁脸，我的外貌与锁脸</small></div>${ic('chev',16)}</button></div><div class="card list">${sw('角色主动邀请线下',P+'.invite')}</div><div class="cap">朋友圈</div><div class="card pad"><div class="fld"><label class="l">发朋友圈频率</label>${seg('momfreq',f.mom.freq,[['off','不发'],['low','偶尔'],['mid','正常'],['high','频繁']])}</div></div><div class="card list">${sw('朋友圈配图',P+'.mom.img')}</div>`;
     }
     const bubSec=`<div class="cap">聊天美化</div><div class="card list"><button class="row" data-act="cssopen" data-id="${id}"><span class="mi">${ic('spark',19)}</span><div class="grow"><b>聊天美化</b><small>一个输入框写 CSS，可复制默认模板自己改</small></div>${ic('chev',16)}</button><button class="row" data-act="bgopen" data-id="${id}"><span class="mi">${ic('image',19)}</span><div class="grow"><b>聊天背景图</b></div>${ic('chev',16)}</button></div>`;
@@ -2130,7 +2200,7 @@ Object.assign(A,{
   imginfo:el=>{const id=el.dataset.id;push(imgInfoPage(id))},
   editgroup:el=>{closeSheet();const g=gById(el.dataset.id);D={name:g.name,members:g.members.slice()};const id=g.id;push(groupForm(id))},
   delgroup:el=>ask('解散这个群聊？聊天记录会一起删除。','解散',()=>{const id=el.dataset.id;S.groups=S.groups.filter(g=>g.id!==id);delete S.chats[id];save();toRoot()},true),
-  clearchat:el=>ask('清空这段聊天记录？（相册里的图片会保留）','清空',()=>{const id=el.dataset.id;try{albSync()}catch(e){}S.chats[id]=[];const f=fById(id);if(f&&f.sum)f.sum.last=0;save();closeSheet();render()},true),
+  clearchat:el=>ask('清空这段聊天记录？（相册里的图片会保留）','清空',()=>{const id=el.dataset.id;try{albSync()}catch(e){}S.chats[id]=[];const f=fById(id)||gById(id);if(f&&f.sum)f.sum.last=0;if(gById(id))gById(id).members.forEach(x=>{const y=fById(x);if(y&&y.sum&&y.sum.gl)delete y.sum.gl[id]});save();closeSheet();render()},true),
   block:el=>{
     const f=fById(el.dataset.id);if(!f)return;
     f.blocked=!f.blocked;
@@ -2138,6 +2208,12 @@ Object.assign(A,{
     save();render();toast(f.blocked?'已拉黑':'已取消拉黑');
   },
   sumnow:async el=>{
+    if(gById(el.dataset.id)){
+      const g=gById(el.dataset.id);cfg(g);
+      if(real(g.id).length-g.sum.last<2)return toast('还没有新的聊天可以总结');
+      if(!S.settings.api.key||!S.settings.api.model)return toast('先去 设置 → API 设置 配置接口');
+      return autoGSum(g.id,true);
+    }
     const f=fById(el.dataset.id);if(!f)return;cfg(f);
     const all=real(f.id);
     if(all.length-f.sum.last<2)return toast('还没有新的聊天可以总结');
@@ -2786,10 +2862,10 @@ phone.addEventListener('change',e=>{
 });
 
 /* ===== 聊天工具：重回 / 相册 / 相机 / 转账 / 表情包 / 通话 / 位置 / 亲属卡 / 线下 ===== */
-const TOOLS=[['redo','重回','refresh'],['album','相册','image'],['cam','相机','camera'],['stk','表情包','smile'],['loc','位置','pin'],['vcall','语音通话','call'],['video','视频通话','video'],['tf','转账','wallet'],['kin','亲属卡','card'],['mt','点外卖','bag'],['off','线下','moon']];
+const TOOLS=[['redo','重回','refresh'],['album','相册','image'],['cam','相机','camera'],['stk','表情包','smile'],['loc','位置','pin'],['vcall','语音通话','call'],['video','视频通话','video'],['tf','转账','wallet'],['rp','红包','wallet'],['kin','亲属卡','card'],['mt','点外卖','bag'],['tb','淘宝','cart'],['off','线下','moon']];
 function toolsHtml(id){
   const on=!!(ccfg(id)||{}).off;
-  return `<div class="tools">${TOOLS.map(t=>`<button class="tool ${t[0]==='off'&&on?'on':''}" data-act="tool" data-v="${t[0]}"><span class="ti">${ic(t[2],22,1.6)}</span>${t[1]}${t[0]==='off'&&on?'（开）':''}</button>`).join('')}</div>`;
+  return `<div class="tools">${TOOLS.filter(t=>t[0]!=='rp'||gById(id)).map(t=>`<button class="tool ${t[0]==='off'&&on?'on':''}" data-act="tool" data-v="${t[0]}"><span class="ti">${ic(t[2],22,1.6)}</span>${t[1]}${t[0]==='off'&&on?'（开）':''}</button>`).join('')}</div>`;
 }
 function doQuote(m){
   if(!m)return;
@@ -2864,7 +2940,30 @@ const camSheet=()=>{
   if(!g.who||g.who==='char'||g.who==='none')g.who='me';
   return `<h3>相机</h3><p class="sub">写出画面后发送，会自动开始生图。相册发出的真实照片不会生图。</p><div class="fld"><label class="l">画面里有</label>${seg('gwho',g.who,[['me','用户'],['both','我们'],['other','其他']])}</div><div class="fld"><textarea data-bind="d.g.desc" rows="3" placeholder="例如：窗边的猫，傍晚的光">${esc(g.desc||'')}</textarea></div><div class="btns"><button class="btn ghost" data-act="close">取消</button><button class="btn" data-act="camsend">发送并生图</button></div>`;
 };
-const tfSheet=()=>`<h3>转账</h3><div class="fld"><label class="l">金额（元）</label><input data-bind="d.tf.amount" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(D.tf.amount)}" placeholder="0.00"></div>${inp('备注','d.tf.note',{ph:'可不填'})}<div class="btns"><button class="btn ghost" data-act="close">取消</button><button class="btn" data-act="tfgo">转账</button></div>`;
+const gPick=()=>{const g=gById(cur&&cur.chatId);return g?`<div class="focap">转给谁</div><div class="fochips" style="padding-top:0;flex-wrap:wrap">${g.members.map(fById).filter(Boolean).map(f=>`<button class="${D.tf.to===f.id?'on':''}" data-act="tfto" data-v="${f.id}">${esc(dn(f))}</button>`).join('')}</div>`:''};
+const rpSheet=()=>{const g=gById(cur&&cur.chatId);return `<h3>发红包</h3>${seg('rpmode',D.rp.mode,[['luck','拼手气红包'],['normal','普通红包']])}<div class="fld"><label class="l">红包个数（群里 ${g?g.members.length:0} 位成员）</label><input data-bind="d.rp.count" type="number" inputmode="numeric" step="1" min="1" value="${esc(D.rp.count)}" placeholder="0"></div><div class="fld"><label class="l">${D.rp.mode==='luck'?'总金额（元）':'单个金额（元）'}</label><input data-bind="d.rp.amount" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(D.rp.amount)}" placeholder="0.00"></div>${inp('祝福语','d.rp.note',{ph:'恭喜发财，大吉大利'})}<div class="btns"><button class="btn ghost" data-act="close">取消</button><button class="btn" data-act="rpgo">塞钱进红包</button></div>`};
+/* 红包：金额按分计算 */
+function rpShares(mode,cents,n){if(mode==='normal')return Array(n).fill(cents);const out=[];let left=cents;for(let k=n;k>1;k--){const max=Math.max(1,Math.floor(left/k*2)),v=Math.min(left-(k-1),1+Math.floor(Math.random()*max));out.push(v);left-=v}out.push(left);return out}
+function rpGrab(cid,mid,who){
+  const m=(S.chats[cid]||[]).find(x=>x.id===mid);if(!m||m.type!=='rp'||m.got[who]!=null||!m.shares.length)return;
+  const f=who==='me'?null:fById(who);if(who!=='me'&&!f)return;
+  m.got[who]=m.shares.shift()/100;
+  const own=m.from===who?'自己':m.from==='me'?'你':dn(fById(m.from)||{name:'?'});
+  S.chats[cid].push({id:uid(),type:'sys',text:`${who==='me'?'你':dn(f)}领取了${own}的红包`,t:Date.now()});save();refreshChat(cid);
+}
+/* 角色发的红包：其他成员自动抢，留一个给用户 */
+function rpAuto(cid,mid){
+  const g=gById(cid),m=(S.chats[cid]||[]).find(x=>x.id===mid);if(!g||!m)return;
+  g.members.filter(w=>w!==m.from).sort(()=>Math.random()-.5).slice(0,m.count-1).forEach((w,k)=>setTimeout(()=>rpGrab(cid,mid,w),k*900+Math.random()*500));
+}
+const rpName=k=>k==='me'?(S.me.name||'我'):dn(fById(k)||{name:'?'});
+function rpBest(m){if(m.mode!=='luck'||m.shares.length)return '';return Object.keys(m.got).sort((a,b)=>m.got[b]-m.got[a])[0]||''}
+function rpTx(m){const b=rpBest(m),L=Object.keys(m.got).map(k=>`${k==='me'?'用户':rpName(k)}领到¥${m.got[k].toFixed(2)}${k===b?'（手气最佳）':''}`);return `[发了一个${m.mode==='luck'?'拼手气':'普通'}红包，共${m.count}个、总额¥${m.total}，祝福语：${m.note}；${L.length?L.join('，'):'还没人领'}${m.shares.length?`；还剩${m.shares.length}个`:'；已领完'}]`}
+function rpView(mid){
+  openSheet(()=>{const m=(S.chats[cur.chatId]||[]).find(x=>x.id===mid);if(!m)return '';const b=rpBest(m),K=Object.keys(m.got);
+    return `<h3>${esc(m.note)}</h3><p class="sub">${esc(rpName(m.from))}的${m.mode==='luck'?'拼手气':'普通'}红包 · ¥${esc(m.total)} · 已领 ${K.length}/${m.count}</p><div class="card list" style="margin:0 0 12px">${K.map(k=>`<div class="row">${av(k==='me'?S.me:fById(k)||{name:'?'})}<div class="grow"><b>${esc(rpName(k))}</b>${k===b?'<small>手气最佳</small>':''}</div><b>¥${m.got[k].toFixed(2)}</b></div>`).join('')||'<div class="row"><small>还没人领</small></div>'}</div><div class="btns">${m.shares.length&&m.got.me==null?`<button class="btn" data-act="rpme" data-mid="${m.id}">抢红包</button>`:''}<button class="btn ghost" data-act="close">关闭</button></div>`});
+}
+const tfSheet=()=>`<h3>转账</h3>${gPick()}<div class="fld"><label class="l">金额（元）</label><input data-bind="d.tf.amount" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(D.tf.amount)}" placeholder="0.00"></div>${inp('备注','d.tf.note',{ph:'可不填'})}<div class="btns"><button class="btn ghost" data-act="close">取消</button><button class="btn" data-act="tfgo">转账</button></div>`;
 const locSheet=()=>`<h3>位置</h3>${inp('地点','d.loc.place',{ph:'例如：学校北门咖啡店'})}${inp('详细地址（可不填）','d.loc.addr',{ph:'街道、楼层、门牌'})}<div class="btns"><button class="btn ghost" data-act="close">取消</button><button class="btn" data-act="locgo">发送位置</button></div>`;
 const kinSheet=()=>`<h3>亲属卡</h3><p class="sub">送一张亲属卡，对方可以用你的额度消费。</p>${inp('每月额度（元）','d.kin.limit',{type:'number',attrs:'min="0" step="100"'})}<div class="btns"><button class="btn ghost" data-act="close">取消</button><button class="btn" data-act="kingo">赠送</button></div>`;
 
@@ -2935,12 +3034,14 @@ Object.assign(A,{
     const v=el.dataset.v,id=cur.chatId;
     if(v==='off'){const g0=gById(id);if(g0){cfg(g0);const prev=(g0.offc.att||[]).filter(x=>g0.members.includes(x));D.att={};g0.members.forEach(m=>{D.att[m]=prev.length?prev.includes(m):true});D.attEdit=0;toolsOpen=false;openSheet(attSheet);return}openOff(id);return}
     if(v==='mt'){if(gById(id))return toast('群聊里暂时不能点外卖');closeSheet();toolsOpen=false;mtTo=id;mtKw='';mtCat='全部';openApp('meituan');return}
+    if(v==='tb'){if(gById(id))return toast('群聊里暂时不能网购送礼');closeSheet();toolsOpen=false;tbTab='home';tbKw='';tbCat='';tbTo=id;openApp('taobao');return}
     toolsOpen=false;render();
     if(v==='redo')return redo(id);
     if(v==='voice'){D.vc={text:''};return openSheet(voiceSheet)}
     if(v==='album')return pickImg(900,u=>{sendMine(id,{type:'img',src:u,text:'',srcType:'album'})},.82);
     if(v==='cam'){D.g={desc:'',img:'',busy:false,who:'me'};return openSheet(camSheet)}
-    if(v==='tf'){D.tf={amount:'',note:''};return openSheet(tfSheet)}
+    if(v==='tf'){D.tf={amount:'',note:'',to:''};return openSheet(tfSheet)}
+    if(v==='rp'){D.rp={mode:'luck',count:'',amount:'',note:''};return openSheet(rpSheet)}
     if(v==='stk'){stkMig();D.stk={name:'',tab:(S.stkRecent&&S.stkRecent.length)?'recent':'default',pack:'',text:''};return openSheet(stkSheet)}
     if(v==='vcall'||v==='video')return startCall(v==='video'?'video':'voice');
     if(v==='loc'){D.loc={place:'',addr:''};return openSheet(locSheet)}
@@ -2964,8 +3065,25 @@ Object.assign(A,{
   },
   tfgo:()=>{
     const n=+D.tf.amount;if(!(n>0))return toast('请输入转账金额');
-    const id=cur.chatId;closeSheet();sendMine(id,{type:'transfer',amount:n.toFixed(2),note:(D.tf.note||'').trim(),st:'wait'});
+    const id=cur.chatId,msg={type:'transfer',amount:n.toFixed(2),note:(D.tf.note||'').trim(),st:'wait'};
+    if(gById(id)){if(!D.tf.to)return toast('请选择转给谁');msg.to=D.tf.to}
+    closeSheet();sendMine(id,msg);
   },
+  tfto:el=>{D.tf.to=el.dataset.v;reSheet()},
+  rpmode:el=>{D.rp.mode=el.dataset.v;reSheet()},
+  rpgo:()=>{
+    const id=cur.chatId,g=gById(id);if(!g)return;
+    const n=Math.floor(+D.rp.count),c=Math.round(+D.rp.amount*100),mode=D.rp.mode;
+    if(!(n>=1&&n<=100))return toast('红包个数填 1~100');
+    if(!(c>0))return toast('请输入金额');
+    if(mode==='luck'&&c<n)return toast('每个红包至少 0.01 元');
+    const total=(mode==='luck'?c:c*n)/100;closeSheet();
+    const mid=uid();
+    sendMine(id,{id:mid,type:'rp',mode,count:n,total:total.toFixed(2),note:(D.rp.note||'').trim()||'恭喜发财，大吉大利',shares:rpShares(mode,c,n),got:{}});
+    g.members.slice().sort(()=>Math.random()-.5).slice(0,n).forEach((w,k)=>setTimeout(()=>rpGrab(id,mid,w),900+k*800+Math.random()*400));
+  },
+  rpopen:el=>rpView(el.dataset.mid),
+  rpme:el=>{rpGrab(cur.chatId,el.dataset.mid,'me');reSheet()},
   tfc:el=>{
     const id=cur.chatId,m=(S.chats[id]||[]).find(x=>x.id===el.dataset.mid);if(!m)return;
     if(m.from!=='me'&&m.st==='wait')return A.tfask(el);
@@ -4079,7 +4197,7 @@ const stkKey=s=>s.id||('e:'+s.name);
 function stkMounted(id){const o=id&&(gById(id)||fById(id));const m=o&&o.stkMount;return Array.isArray(m)?m:['default']}
 function allStk(id){
   stkMig();
-  const base=STK.map(s=>({name:s[1],emoji:s[0],pack:'default'}));
+  const base=STK.map(s=>({name:s[1],emoji:s[0],pack:'default',game:s[2]}));
   const mine=(S.stickers||[]).map(s=>({id:s.id,name:s.name,src:s.src,pack:s.pack||'default'}));
   const all=base.concat(mine);
   if(id==null)return all;
@@ -4114,7 +4232,16 @@ function stkAddItems(packName,items){
   });
   save();return{pack:p,n};
 }
-const stkImgHtml=s=>s.src?`<img referrerpolicy="no-referrer" loading="lazy" src="${s.src}" alt="${esc(s.name)}" onerror="this.style.opacity=.2">`:`<span>${s.emoji}</span>`;
+const RPS=[['✊','石头'],['✌️','剪刀'],['✋','布']];
+const dieSvg=n=>{const P={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n]||[4];return `<svg viewBox="0 0 60 60" width="100%" height="100%"><rect x="2" y="2" width="56" height="56" rx="13" fill="#fff" stroke="#d4d4d4" stroke-width="2"/>${P.map(i=>`<circle cx="${15+(i%3)*15}" cy="${15+Math.floor(i/3)*15}" r="${n===1?9:5.6}" fill="${n===1||n===4?'#e0433a':'#2b2b2b'}"/>`).join('')}</svg>`};
+const gmFace=(g,r)=>g==='dice'?dieSvg(r+1):`<span>${RPS[r][0]}</span>`;
+function stkMsg(s){const m={type:'sticker',name:s.name,emoji:s.emoji,src:s.src};if(s.game){m.game=s.game;m.res=Math.floor(Math.random()*(s.game==='dice'?6:3))}return m}
+const gmTx=m=>m.game==='dice'?`[掷骰子：${m.res+1}点]`:`[猜拳：${RPS[m.res][1]}]`;
+/* 新发出的骰子/猜拳先滚一会儿再停 */
+function gmHtml(m){const roll=Date.now()-(m.t||0)<1500;if(roll)gmRun();return `<div class="gm ${m.game}${roll?' roll':''}" data-g="${m.game}" data-r="${m.res}" data-t="${m.t||0}" aria-label="${esc(gmTx(m))}">${gmFace(m.game,m.res)}</div>`}
+let gmTimer=null,gmK=0;
+function gmRun(){if(gmTimer)return;gmTimer=setInterval(()=>{const L=document.querySelectorAll('.gm.roll');gmK++;let live=0;L.forEach(el=>{const g=el.dataset.g;if(Date.now()-+el.dataset.t>=1500){el.classList.remove('roll');el.innerHTML=gmFace(g,+el.dataset.r)}else{live=1;el.innerHTML=gmFace(g,gmK%(g==='dice'?6:3))}});if(!live&&gmK>3){clearInterval(gmTimer);gmTimer=null;gmK=0}},110)}
+const stkImgHtml=s=>s.game==='dice'?`<span class="gm dice" style="width:40px;height:40px">${dieSvg(5)}</span>`:s.src?`<img referrerpolicy="no-referrer" loading="lazy" src="${s.src}" alt="${esc(s.name)}" onerror="this.style.opacity=.2">`:`<span>${s.emoji}</span>`;
 const stkSheet=()=>{
   stkMig();const d=D.stk||(D.stk={name:'',tab:'default',pack:'',text:''}),tab=d.tab||'default';
   const tabs=[['add','添加'],['recent','最近']].concat(S.stkPacks.map(p=>[p.id,p.name]));
@@ -4142,13 +4269,13 @@ Object.assign(A,{
     stkMig();S.stkRecent=[stkKey(s)].concat(S.stkRecent.filter(k=>k!==stkKey(s))).slice(0,24);
     cdraft='';const ta=$('#cin');if(ta){ta.value='';ta.style.height='auto';const b=ta.closest('.bar');if(b)b.classList.remove('has')}
     const sg=$('#stksug');if(sg)sg.remove();
-    save();sendMine(id,{type:'sticker',name:s.name,emoji:s.emoji,src:s.src});
+    save();sendMine(id,stkMsg(s));
   },
   stktab:el=>{D.stk.tab=el.dataset.v;reSheet()},
   stksend:el=>{
     const s=allStk().find(x=>stkKey(x)===el.dataset.k),id=cur.chatId;if(!s)return;
     stkMig();S.stkRecent=[stkKey(s)].concat(S.stkRecent.filter(k=>k!==stkKey(s))).slice(0,24);save();
-    closeSheet();sendMine(id,{type:'sticker',name:s.name,emoji:s.emoji,src:s.src});
+    closeSheet();sendMine(id,stkMsg(s));
   },
   stkimport:()=>{
     const r=parseStkText(D.stk.text);
@@ -4221,7 +4348,7 @@ async function momNpcFill(post,f){
   save();refreshMom();
 }
 async function charMoment(id,it){
-  const f=fById(id);if(!f||!String(it.v||'').trim())return;
+  const f=fById(gById(id)?it.from:id);if(!f||!String(it.v||'').trim())return;
   cfg(f);
   const post={id:uid(),acc:f.acc||S.acc,from:f.id,text:String(it.v).trim(),img:'',t:Date.now(),likes:[],comments:[]};
   /* 用户发过图并让角色发朋友圈：直接用那张图，不重新生成 */
@@ -6079,13 +6206,159 @@ const WT={
 const wgList=()=>{const b=S.beauty;if(!Array.isArray(b.wgs))b.wgs=[];return b.wgs};
 const wgGet=id=>wgList().find(w=>w.id===id);
 const wgIdx=id=>wgList().findIndex(w=>w.id===id);
+/* ===== 淘宝（模拟购物） ===== */
+const TB_CATS=[['服饰','👕'],['美妆','💄'],['零食','🍪'],['数码','🎧'],['家居','🛋️'],['鲜花','💐'],['首饰','💍'],['玩偶','🧸'],['宠物','🐱'],['运动','🏀']];
+const TB_BASE={服饰:[['羊羔绒外套','🧥',189],['纯棉卫衣','👕',99],['针织围巾','🧣',49],['情侣睡衣套装','👘',129]],美妆:[['丝绒口红','💄',89],['香水小样礼盒','🧴',159],['补水面膜10片','🧖',59],['护手霜套装','🖐️',39]],零食:[['草莓夹心饼干','🍪',19.9],['坚果大礼包','🥜',68],['手工巧克力','🍫',45],['火锅食材套餐','🍲',88]],数码:[['头戴式蓝牙耳机','🎧',299],['拍立得相机','📷',459],['机械键盘','⌨️',239],['充电宝','🔋',79]],家居:[['香薰蜡烛','🕯️',49],['云朵抱枕','☁️',59],['小夜灯','💡',35],['情侣马克杯','☕',42]],鲜花:[['红玫瑰花束','🌹',168],['向日葵花束','🌻',99],['郁金香礼盒','🌷',129],['永生花玻璃罩','🏵️',118]],首饰:[['素圈对戒','💍',199],['锁骨项链','📿',159],['珍珠耳钉','🦪',89],['情侣手链','⛓️',79]],玩偶:[['毛绒小熊','🧸',69],['垂耳兔公仔','🐰',59],['盲盒手办','🎁',69],['长条狗抱枕','🐶',55]],宠物:[['猫抓板','🐈',29],['冻干零食桶','🦴',66],['宠物窝','🏠',88],['逗猫棒套装','🪶',15]],运动:[['篮球','🏀',129],['瑜伽垫','🧘',49],['运动水杯','🥤',39],['跳绳','🪢',19]]};
+const TB=()=>{const T=S.tb||(S.tb={});T.cart||(T.cart=[]);T.orders||(T.orders=[]);T.items||(T.items={});return T};
+const TB_ETA=30;
+const tbHash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))%100003;return h};
+const tbBase=()=>{const out=[];TB_CATS.forEach(([c])=>TB_BASE[c].forEach(([n,e,p])=>out.push({id:'b'+tbHash(n),n,e,p,cat:c})));return out};
+const tbFind=id=>TB().items[id]||tbBase().find(x=>x.id===id);
+const tbSold=g=>{const v=tbHash(g.n+'s')%9000+80;return v>1000?(v/1000).toFixed(1)+'千+':v+'+'};
+const tbShop=g=>g.shop||['小满杂货铺','云朵优选','好物研究所','山茶小店','晴天百货','半糖生活馆'][tbHash(g.n)%6];
+const tbBg=g=>{const h=tbHash(g.n+'c')%360;return `background:linear-gradient(145deg,hsl(${h},72%,95%),hsl(${(h+40)%360},70%,88%))`};
+const tbImg=(g,cls)=>`<span class="tbimg ${cls||''}" style="${tbBg(g)}">${esc(g.e||'🎁')}</span>`;
+const tbY=v=>+(+v).toFixed(2);
+let tbTab='home',tbKw='',tbCat='',tbTo='',tbMode='self',tbBusy=false,tbNote='',tbBuy=null;
+const tbCount=()=>TB().cart.reduce((a,c)=>a+c.q,0);
+const tbTotal=L=>tbY(L.reduce((a,c)=>a+c.p*c.q,0));
+function tbState(m){
+  if(m.mode==='pay'&&m.st==='wait')return{k:'wait',t:m.from==='me'?'等待对方代付':'等你代付'};
+  if(m.mode==='pay'&&m.st==='ret')return{k:'ret',t:(m.from==='me'?'对方':'你')+'已拒绝代付'};
+  const t0=m.mode==='pay'?(m.pt||m.t):m.t,el=(Date.now()-t0)/60000,eta=m.eta||TB_ETA;
+  if(el>=eta)return{k:'done',t:'已签收',n:3};
+  if(el<2)return{k:'go',t:'待发货',n:0};
+  if(el<eta*.65)return{k:'go',t:'运输中',n:1};
+  return{k:'go',t:'派送中',n:2};
+}
+const tbNames=m=>m.items.map(x=>x.n+'×'+x.q).join('、');
+const tbHist=m=>{
+  const me=m.from==='me',s=tbState(m);
+  const who=m.mode==='gift'?(me?'用户给你网购的礼物':'你给用户网购的礼物'):(me?'用户请你代付的网购订单':'你请用户代付的网购订单');
+  return `[${who}：${tbNames(m)}，合计¥${m.total}${m.msg?'，留言：'+m.msg:''}，${m.mode==='pay'&&m.st==='wait'?(me?'你还没回应':'用户还没回应'):s.t}]`;
+};
+const tbPromptInfo=()=>`[淘宝下单:商品名|价格|一句留言]（想给用户网购礼物时用，你出钱，寄给用户；节日、纪念日、用户提到缺什么时偶尔用，要符合人设）
+[淘宝代付:商品名|价格]（你自己看中了东西，想让用户帮你付钱时偶尔用）`;
+function tbParse(text){
+  const m=text.match(/^\[淘宝(下单|代付)\s*[:：]\s*(.+?)\]$/);if(!m)return null;
+  const ps=m[2].split(/[|｜]/).map(x=>x.trim()),n=(ps[0]||'').slice(0,30);if(!n)return{skip:true};
+  const hit=tbBase().concat(Object.values(TB().items)).find(g=>g.n===n);
+  const p=tbY(Math.min(99999,parseFloat(String(ps[1]||'').replace(/[^\d.]/g,''))||(hit?hit.p:99)));
+  const pay=m[1]==='代付';
+  return{type:'tb',mode:pay?'pay':'gift',st:pay?'wait':'got',items:[{n,e:hit?hit.e:'🎁',p,q:1}],total:p,eta:TB_ETA,msg:pay?'':(ps[2]||'').slice(0,60)};
+}
+const tbCardHtml=m=>{
+  const me=m.from==='me',s=tbState(m),g=m.items[0],cnt=m.items.reduce((a,x)=>a+x.q,0);
+  const head=m.mode==='gift'?(me?'送给TA的礼物':'送给你的礼物'):(me?'请TA帮我付':'TA想让你付');
+  const btn=m.mode==='pay'&&!me&&m.st==='wait'?`<div class="tfact"><span>请你代付 ¥${m.total}</span><div><button data-act="tbno" data-mid="${m.id}">拒绝</button><button class="ok" data-act="tbpay" data-mid="${m.id}">代付</button></div></div>`:'';
+  return `<div class="cardmsg tbcard" data-act="tbinfo" data-mid="${m.id}"><div class="tbch"><b>${head}</b><span class="${s.k}">${s.t}</span></div><div class="tbcp">${tbImg(g,'xl')}${cnt>1?`<em>共${cnt}件</em>`:''}</div><div class="tbcn">${esc(g.n)}${m.items.length>1?' 等':''}</div>${m.msg?`<div class="tbcm">${esc(m.msg)}</div>`:''}<div class="tbcf"><small>淘宝</small><b><i>¥</i>${m.total}</b></div></div>${btn}`;
+};
+/* ---- 页面 ---- */
+const tbCard=g=>`<button class="tbg" data-act="tbopen" data-id="${g.id}">${tbImg(g)}<div class="tbgt">${esc(g.n)}</div><div class="tbgp"><b><i>¥</i>${g.p}</b><small>已售${tbSold(g)}</small></div></button>`;
+const tbGrid=L=>`<div class="tbgrid"><div>${L.filter((_,i)=>i%2===0).map(tbCard).join('')}</div><div>${L.filter((_,i)=>i%2===1).map(tbCard).join('')}</div></div>`;
+const tbSearchBar=()=>`<div class="tbsr"><input id="tbq" placeholder="搜你想要的宝贝" value="${esc(tbKw)}" autocomplete="off" enterkeyhint="search">${tbKw||tbCat?`<button class="tbx" data-act="tbclear" aria-label="清空">${ic('x',15,2.2)}</button>`:''}<button class="tbgo" data-act="tbsearch">搜索</button></div>${tbTo&&fById(tbTo)?`<div class="tbto">正在给「${esc(dn(fById(tbTo)))}」挑礼物<button data-act="tbto0">取消</button></div>`:''}`;
+function tbResults(){
+  const kw=tbKw,all=tbBase().concat(Object.values(TB().items));
+  const L=all.filter(g=>g.n.includes(kw)||g.cat===kw||g.kw===kw),seen=new Set();
+  return L.filter(g=>!seen.has(g.n)&&seen.add(g.n)).sort((a,b)=>(b.kw===kw)-(a.kw===kw));
+}
+function tbHomeHtml(){
+  if(tbKw){const L=tbResults();return tbSearchBar()+(L.length?tbGrid(L):'')+(tbBusy?'<div class="tbtip">正在找宝贝…</div>':L.length?`<button class="tbmore" data-act="tbmore">换一批</button>`:`<div class="tbtip">没有找到相关宝贝<br><button class="tbmore" data-act="tbmore">再找一次</button></div>`)}
+  const cats=`<div class="tbcats">${TB_CATS.map(([c,e])=>`<button class="${tbCat===c?'on':''}" data-act="tbcat" data-v="${c}"><span>${e}</span>${c}</button>`).join('')}</div>`;
+  const all=tbBase(),L=tbCat?all.filter(g=>g.cat===tbCat):all.slice().sort((a,b)=>tbHash(a.n+new Date().getDate())-tbHash(b.n+new Date().getDate()));
+  return tbSearchBar()+cats+tbGrid(L);
+}
+function tbOrderCard(o){
+  const s=tbState(o),f=o.to?fById(o.to):null,who=o.mode==='self'?'自己买的':o.mode==='gift'?'送给 '+esc(dn(f||{name:'TA'})):o.mode==='recv'?esc(dn(f||{name:'TA'}))+' 送的':o.paidByMe?'帮 '+esc(dn(f||{name:'TA'}))+' 付的':'请 '+esc(dn(f||{name:'TA'}))+' 代付';
+  return `<div class="tbo"><div class="tboh"><b>${who}</b><span>${o.mode==='pay'&&o.st==='ret'?'已拒绝':o.mode==='pay'&&o.st==='wait'?'待付款':s.t}</span></div>${o.items.map(i=>`<div class="tbol">${tbImg(i,'sm')}<div><b>${esc(i.n)}</b><small>×${i.q}</small></div><em>¥${tbY(i.p*i.q)}</em></div>`).join('')}<div class="tbof">${fmtT(o.t)}<b>合计 ¥${o.total}</b></div></div>`;
+}
+/* 订单 = 自己买的 + 聊天里的淘宝卡片（状态以卡片为准） */
+function tbOrders(){
+  const out=TB().orders.filter(o=>o.acc===S.acc);
+  FR().forEach(f=>(S.chats[f.id]||[]).forEach(m=>{if(m.type!=='tb')return;const me=m.from==='me';out.push(Object.assign({},m,{to:f.id,mode:m.mode==='gift'?(me?'gift':'recv'):'pay',paidByMe:m.mode==='pay'&&!me}))}));
+  return out.sort((a,b)=>b.t-a.t);
+}
+function tbMsgHtml(){
+  const L=tbOrders().filter(o=>!(o.mode==='pay'&&o.st!=='got')).slice(0,30);
+  return L.length?L.map(o=>{const s=tbState(o),tx=['卖家正在打包，很快发出','包裹正在路上','快递员正在派送，注意查收','包裹已签收'][s.n||0];return `<div class="tbmsg">${tbImg(o.items[0],'sm')}<div><b>${s.t}</b><small>${esc(o.items[0].n)}${o.items.length>1?' 等':''} · ${tx}</small></div><time>${fmtT(o.t)}</time></div>`}).join(''):'<div class="tbtip">还没有物流消息</div>';
+}
+function tbCartHtml(){
+  const C=TB().cart;
+  return C.length?C.map((c,i)=>`<div class="tbol cart"><button class="tbchk ${c.on!==false?'on':''}" data-act="tbchk" data-i="${i}" aria-label="选择">${c.on!==false?ic('check',13,3):''}</button>${tbImg(c,'sm')}<div><b>${esc(c.n)}</b><em>¥${c.p}</em></div><div class="tbqty"><button data-act="tbdec" data-i="${i}" aria-label="减少">−</button><span>${c.q}</span><button data-act="tbinc" data-i="${i}" aria-label="增加">+</button></div></div>`).join(''):'<div class="tbtip">购物车是空的</div>';
+}
+APPFN.taobao=()=>{
+  const n=tbCount(),sel=TB().cart.filter(c=>c.on!==false);
+  const nav=[['home','首页','store'],['msg','消息','chat'],['cart','购物车','cart'],['me','我的','user']];
+  const body=tbTab==='home'?tbHomeHtml():tbTab==='msg'?tbMsgHtml():tbTab==='cart'?tbCartHtml():(()=>{const L=tbOrders();return L.length?L.map(tbOrderCard).join(''):'<div class="tbtip">还没有订单</div>'})();
+  const bar=tbTab==='cart'&&TB().cart.length?`<div class="tbbar"><div>合计 <b>¥${tbTotal(sel)}</b></div><button class="tbgo" data-act="tbsettle" ${sel.length?'':'disabled'}>结算</button></div>`:'';
+  return{title:{home:'淘宝',msg:'消息',cart:'购物车',me:'我的订单'}[tbTab],cls:'tbapp',body,foot:`${bar}<div class="tbnav">${nav.map(([k,t,i])=>`<button class="${tbTab===k?'on':''}" data-act="tbtab" data-v="${k}">${ic(i,22,1.8)}<span>${t}</span>${k==='cart'&&n?`<em>${n>99?'99+':n}</em>`:''}</button>`).join('')}</div>`};
+};
+function tbItemPage(id){
+  return()=>{const g=tbFind(id);if(!g)return{title:'宝贝',body:''};
+    return{title:'宝贝详情',cls:'tbapp',body:`<div class="tbhero" style="${tbBg(g)}">${esc(g.e)}</div><div class="tbpad"><div class="tbprice"><i>¥</i>${g.p}<small>已售${tbSold(g)}</small></div><h3>${esc(g.n)}</h3>${g.d?`<p>${esc(g.d)}</p>`:''}<div class="tbshop">${ic('store',17)} ${esc(tbShop(g))}</div></div>`,
+      foot:`<div class="tbbar"><button class="tbadd" data-act="tbadd" data-id="${g.id}">加入购物车</button><button class="tbgo" data-act="tbnow" data-id="${g.id}">立即购买</button></div>`}};
+}
+function tbPayPage(){
+  const L=tbBuy.items,tot=tbTotal(L),fs=FR();
+  if(tbMode!=='self'&&!fById(tbTo)&&fs.length)tbTo=fs[0].id;
+  return{title:'确认订单',cls:'tbapp',body:`<div class="tbo">${L.map(i=>`<div class="tbol">${tbImg(i,'sm')}<div><b>${esc(i.n)}</b><small>×${i.q}</small></div><em>¥${tbY(i.p*i.q)}</em></div>`).join('')}</div><div class="tbo">${seg('tbmode',tbMode,[['self','自己买'],['gift','送给TA'],['pay','找TA代付']])}${tbMode!=='self'?`<div class="tbwho">${fs.map(f=>`<button class="${tbTo===f.id?'on':''}" data-act="tbpick" data-id="${f.id}">${av(f)}<span>${esc(dn(f))}</span></button>`).join('')||'<small>还没有好友</small>'}</div>`:''}${tbMode==='gift'?`<input class="tbnote" id="tbnote" maxlength="60" placeholder="给TA留句话（可不填）" value="${esc(tbNote)}">`:''}</div>`,
+    foot:`<div class="tbbar"><div>合计 <b>¥${tot}</b></div><button class="tbgo" data-act="tbsubmit">${tbMode==='self'?'提交订单':tbMode==='gift'?'付款送给TA':'发给TA代付'}</button></div>`};
+}
+async function tbFetch(kw){
+  if(tbBusy)return;
+  if(!apiOk()){render();return toast('填好 API 设置后可以搜到更多商品')}
+  tbBusy=true;render();
+  try{
+    const have=tbResults().map(g=>g.n).slice(0,20).join('、');
+    const out=await callChat([{role:'system',content:'你在模拟中文网购平台的搜索结果。根据搜索词给出 8 个不同的商品。只输出 JSON 数组，每项：{"n":"商品名(不超过16字，不用真实品牌)","e":"一个最贴切的emoji","p":价格数字(人民币，符合现实),"d":"一句卖点(不超过30字)","shop":"虚构店铺名"}'},{role:'user',content:'搜索词：'+kw+(have?'\n不要和这些重复：'+have:'')}],2000);
+    const L=parseJSONLoose(out,'['),T=TB(),stamp=Date.now().toString(36);
+    L.filter(x=>x&&x.n&&+x.p>0).slice(0,8).forEach((x,i)=>{const id='s'+stamp+i;T.items[id]={id,n:String(x.n).slice(0,30),e:Array.from(String(x.e||'🎁')).slice(0,2).join(''),p:tbY(x.p),d:String(x.d||'').slice(0,60),shop:String(x.shop||'').slice(0,14),cat:'',kw}});
+    const ks=Object.keys(T.items);if(ks.length>160)ks.slice(0,ks.length-160).forEach(k=>delete T.items[k]);save();
+  }catch(e){toast('搜索失败：'+e.message)}
+  tbBusy=false;render();
+}
+const tbPush=m=>{const o=Object.assign({id:uid(),from:'me',t:Date.now()},m);(S.chats[tbTo]||(S.chats[tbTo]=[])).push(o);return o};
+const tbPack=g=>({n:g.n,e:g.e,p:g.p});
+APPS.push({id:'taobao',name:'淘宝',ic:'cart'});
+Object.assign(A,{
+  tbtab:el=>{tbTab=el.dataset.v;cur.last=null;render()},
+  tbsearch:()=>{const i=$('#tbq');tbKw=i?i.value.trim():'';tbCat='';if(!tbKw)return render();if(Object.values(TB().items).some(g=>g.kw===tbKw))return render();tbFetch(tbKw)},
+  tbmore:()=>tbFetch(tbKw),
+  tbclear:()=>{tbKw='';tbCat='';render()},
+  tbcat:el=>{tbCat=tbCat===el.dataset.v?'':el.dataset.v;render()},
+  tbto0:()=>{tbTo='';render()},
+  tbopen:el=>push(tbItemPage(el.dataset.id)),
+  tbadd:el=>{const g=tbFind(el.dataset.id);if(!g)return;const C=TB().cart,c=C.find(x=>x.n===g.n&&x.p===g.p);if(c)c.q=Math.min(99,c.q+1);else C.push(Object.assign(tbPack(g),{q:1}));save();toast('已加入购物车')},
+  tbinc:el=>{const c=TB().cart[+el.dataset.i];if(c)c.q=Math.min(99,c.q+1);save();render()},
+  tbdec:el=>{const C=TB().cart,i=+el.dataset.i,c=C[i];if(!c)return;if(c.q>1){c.q--;save();render()}else ask('从购物车移除「'+c.n+'」？','移除',()=>{C.splice(i,1);save();closeSheet();render()},true)},
+  tbchk:el=>{const c=TB().cart[+el.dataset.i];if(c)c.on=c.on===false;save();render()},
+  tbnow:el=>{const g=tbFind(el.dataset.id);if(!g)return;tbBuy={items:[Object.assign(tbPack(g),{q:1})],cart:false};tbMode=tbTo?'gift':'self';tbNote='';push(tbPayPage)},
+  tbsettle:()=>{const L=TB().cart.filter(c=>c.on!==false);if(!L.length)return;tbBuy={items:L.map(c=>Object.assign(tbPack(c),{q:c.q})),cart:true};tbMode=tbTo?'gift':'self';tbNote='';push(tbPayPage)},
+  tbmode:el=>{const i=$('#tbnote');if(i)tbNote=i.value;tbMode=el.dataset.v;render()},
+  tbpick:el=>{const i=$('#tbnote');if(i)tbNote=i.value;tbTo=el.dataset.id;render()},
+  tbsubmit:()=>{
+    if(!tbBuy)return;const items=tbBuy.items,total=tbTotal(items),i=$('#tbnote');if(i)tbNote=i.value;
+    if(tbMode!=='self'&&!fById(tbTo))return toast('先选一个好友');
+    if(tbBuy.cart)TB().cart=TB().cart.filter(c=>c.on===false);
+    tbBuy=null;
+    if(tbMode==='self'){TB().orders.push({id:uid(),acc:S.acc,mode:'self',t:Date.now(),items,total,eta:TB_ETA});bkMove('me',-total,'淘宝 '+items[0].n,'购物');save();toast('下单成功');tbTab='me';cur.stack=[APPFN.taobao];render();return}
+    const id=tbTo;tbPush({type:'tb',mode:tbMode,st:tbMode==='pay'?'wait':'got',items,total,eta:TB_ETA,msg:tbMode==='gift'?tbNote.trim().slice(0,60):''});save();
+    tbTo='';mtBack(id);
+  },
+  tbpay:el=>{const id=cur.chatId,m=(S.chats[id]||[]).find(x=>x.id===el.dataset.mid);if(!m||m.st!=='wait')return;m.st='got';m.pt=Date.now();S.chats[id].push({id:uid(),type:'sys',text:`你已代付 ¥${m.total}`,t:Date.now()});save();render()},
+  tbno:el=>{const id=cur.chatId,m=(S.chats[id]||[]).find(x=>x.id===el.dataset.mid);if(!m||m.st!=='wait')return;m.st='ret';S.chats[id].push({id:uid(),type:'sys',text:'你拒绝了代付请求',t:Date.now()});save();render()},
+  tbinfo:el=>{const id=cur.chatId,m=(S.chats[id]||[]).find(x=>x.id===el.dataset.mid);if(!m)return;const s=tbState(m);openSheet(()=>`<h3>订单详情</h3>${m.items.map(i=>`<div class="mtl"><span>${esc(i.e)} ${esc(i.n)}</span><em>×${i.q}</em><b>¥${tbY(i.p*i.q)}</b></div>`).join('')}<div class="mtl tot"><span>合计</span><em></em><b>¥${m.total}</b></div>${m.msg?`<p class="note">留言：${esc(m.msg)}</p>`:''}<p class="note">${s.t}</p><div class="btns col"><button class="btn ghost" data-act="close">关闭</button></div>`)}
+});
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='tbq'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();A.tbsearch()}});
+const _tbOpen=A.open;A.open=el=>{if(el&&el.dataset&&el.dataset.id==='taobao'){tbTab='home';tbKw='';tbCat='';tbTo=''}_tbOpen(el)};
+
 const hlock=()=>phone.classList.contains('hedit')||Date.now()-hsup<350;
 function deskApply(keep){
   const b=S.beauty,old=(keep&&Array.isArray(b.wgs))?b.wgs.slice():[];b.shape='none';b.dockst='clear';b.mono=true;b.skin='light';b.statusLight=false;b.widgets=true;b.wall={type:'gradient',value:WALLS[0][1]};delete b.dock;delete b.pages;hPref=null;
   const W=(type,size,d)=>{const i=old.findIndex(x=>x.type===type),o=i>=0?old.splice(i,1)[0]:null;return o?Object.assign({},o,{size,bg:'clear'}):{id:uid(),type,size,bg:'clear',d}};
   const trio=W('trio','l',WT.trio.def()),cd=W('card','m',{handle:'',sig:'(=^･ω･^=)'}),p1=W('pola','m',{img:'',img2:'',cap:'yummy'}),mc=W('mcal','l',WT.mcal.def()),bb=W('bub','w',WT.bub.def()),p2=W('pola','m',{img:'',img2:'',cap:'memories'});
   b.wgs=[trio,cd,p1,mc,bb,p2];
-  const apps=['memory','check','beauty','assist','meituan','forum','bank','fanwai','musicapp','gameapp'].filter(id=>APPS.some(a=>a.id===id));
+  const apps=['memory','check','beauty','assist','meituan','taobao','forum','bank','fanwai','musicapp','gameapp'].filter(id=>APPS.some(a=>a.id===id));
   const all=[{t:'W4',w:trio},{t:'WI',w:cd,n:4},{t:'IW',w:p1,n:4},{t:'W4',w:mc},{t:'W1',w:bb},{t:'IW',w:p2,n:4}];
   const RH={W4:2,WI:2,IW:2,W1:1},MR=Math.max(3,hMaxRows());
   const build=(blocks)=>{
@@ -6499,18 +6772,26 @@ function bkMove(who,amt,title,cat,nb,t){
 function bkSync(){
   const B=BK();if(!B.since)B.since=Date.now();let ch=false;
   Object.keys(S.chats||{}).forEach(id=>{
-    const f=fById(id);if(!f)return;const nm=dn(f);
+    const f0=fById(id),g0=f0?null:gById(id);if(!f0&&!g0)return;
     (S.chats[id]||[]).forEach(m=>{
+      if(g0&&m.type==='rp'){
+        if(!m.bk){bkMove(m.from,-m.total,'群红包 '+g0.name,'转账',false,m.t);m.bk='paid';ch=true}
+        m.bkGot=m.bkGot||{};Object.keys(m.got).forEach(k=>{if(!m.bkGot[k]){bkMove(k==='me'?'me':k,m.got[k],'抢到红包','转账',false,m.t);m.bkGot[k]=1;ch=true}});return}
+      const pid=f0?id:m.to,f=f0||fById(m.to);if(!f||(g0&&m.type!=='transfer'))return;const nm=dn(f);
       if(m.type==='transfer'){
         const amt=+m.amount;if(!(amt>0))return;const hist=!m.bk&&m.t<B.since;
         if(m.from==='me'){
           if(!m.bk){bkMove('me',-amt,'转账给'+nm,'转账',hist,m.t);m.bk='wait';ch=true}
-          if(m.st==='got'&&m.bk!=='got'){bkMove(id,amt,'收到转账','转账',hist,m.t);m.bk='got';ch=true}
+          if(m.st==='got'&&m.bk!=='got'){bkMove(pid,amt,'收到转账','转账',hist,m.t);m.bk='got';ch=true}
           if(m.st==='ret'&&m.bk!=='ret'){bkMove('me',amt,'转账退回','转账',hist,hist?m.t:Date.now());m.bk='ret';ch=true}
         }else{
-          if(m.st==='got'&&m.bk!=='got'){bkMove('me',amt,nm+'的转账','转账',hist,m.t);bkMove(id,-amt,'转账给'+(S.me.name||'用户'),'转账',hist,m.t);m.bk='got';ch=true}
+          if(m.st==='got'&&m.bk!=='got'){bkMove('me',amt,nm+'的转账','转账',hist,m.t);bkMove(pid,-amt,'转账给'+(S.me.name||'用户'),'转账',hist,m.t);m.bk='got';ch=true}
           else if(m.st==='ret'&&m.bk!=='ret'){m.bk='ret'}
         }
+      }else if(m.type==='tb'){
+        const amt=+m.total;if(!(amt>0)||m.bk)return;let payer=null;
+        if(m.mode==='pay'){if(m.st==='got')payer=m.from==='me'?id:'me'}else payer=m.from==='me'?'me':id;
+        if(payer){bkMove(payer,-amt,'淘宝 '+m.items[0].n,'购物',false,m.pt||m.t);m.bk='paid';ch=true}
       }else if(m.type==='food'){
         const amt=+m.total;if(!(amt>0))return;const hist=!m.bk&&m.t<B.since;
         let payer=null;
