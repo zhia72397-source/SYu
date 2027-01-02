@@ -927,6 +927,7 @@ html.ios-app{min-height:calc(100% + env(safe-area-inset-top,0px))}
 .asrow{display:flex;gap:8px;align-items:center}.asrow .asskl{margin:0}
 html.ios .stage{top:var(--vtop,0px)!important}
 .precath{font-size:12px;color:var(--mute);padding:10px 14px 2px}.preuse .chips{margin:0}.bgh .presw{margin-left:auto}.prerow{gap:10px}.prerow>.grow{border:0;background:none;text-align:left;padding:0;color:inherit;min-width:0}.presw{border:0;background:none;padding:4px 0;flex:none}
+.tval{float:right;font-weight:600;color:var(--ink)}input.trange{width:100%;padding:0;border:0;background:none;accent-color:var(--accent);height:30px}
 </style>
 </head>
 <body>
@@ -954,7 +955,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const $=(s,r)=>(r||document).querySelector(s);
 const def=()=>({
   settings:{
-    api:{url:'https://api.openai.com/v1',key:'',model:'',models:[],temp:0.9,maxTokens:1024},
+    api:{url:'https://api.openai.com/v1',key:'',model:'',models:[],temp:0.9,fmt:'auto'},
     chat:{autoReply:true,extra:'',timeAware:true},
     img:{provider:'gpt',positive:'masterpiece, best quality, ultra detailed, sharp focus, high resolution, soft natural light',negative:'lowres, blurry, soft, jpeg artifacts, bad anatomy, text, watermark, deformed',
       gpt:{url:'https://api.openai.com/v1',key:'',model:'gpt-image-1',size:'1024x1024'},
@@ -1159,7 +1160,7 @@ A.widgetphoto=()=>pickImg(520,u=>{S.beauty.photo=u;save();renderHome();if(cur)re
 phone.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=A[el.dataset.act];if(f)f(el,e)});
 function onBind(e,ch){
   const el=e.target.closest('[data-bind]');if(!el)return;
-  const v=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?'':+el.value):el.value,p=el.dataset.bind;
+  const v=el.type==='checkbox'?el.checked:el.type==='number'||el.type==='range'?(el.value===''?'':+el.value):el.value,p=el.dataset.bind;
   const oldSign=p==='me.sign'?S.me.sign:'';
   if(p.indexOf('d.')===0)setPath(D,p.slice(2),v);else{setPath(S,p,v);save()}
   if(p.indexOf('beauty')===0&&ch)renderHome();
@@ -1210,26 +1211,59 @@ function stripCot(t){
   t=t.replace(/^\s*(思维链|思考过程|推理过程|Thinking Process|Reasoning)\s*[:：][\s\S]*?\n\s*\n/i,'');
   return t.trim();
 }
+/* 流式返回：把一段段 data: 拼成完整回复 */
+function readSSE(txt){
+  let c='',fr='',seen=false;
+  for(const line of txt.split(/\r?\n/)){
+    if(line.indexOf('data:')!==0)continue;
+    const d=line.slice(5).trim();if(!d||d==='[DONE]')continue;
+    let j;try{j=JSON.parse(d)}catch(e){continue}
+    if(j.error)throw new Error((j.error&&j.error.message)||'接口返回了错误');
+    seen=true;const ch=j.choices&&j.choices[0];if(!ch)continue;
+    const x=(ch.delta&&ch.delta.content)||(ch.message&&ch.message.content);
+    if(x)c+=typeof x==='string'?x:x.map(y=>y&&y.text||'').join('');
+    fr=ch.finish_reason||ch.native_finish_reason||fr;
+  }
+  if(!seen)throw new Error('接口没有返回内容');
+  return{choices:[{message:{content:c},finish_reason:fr}]};
+}
+async function chatPost(a,body,stream){
+  const r=await fetch(baseUrl(a.url,'chat/completions'),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.key},body:JSON.stringify(Object.assign({},body,{stream}))});
+  const txt=await r.text();let j;
+  if(r.ok&&/^\s*(data:|event:|:)/.test(txt))return readSSE(txt);
+  const bad=m=>{const e=new Error(m);e.status=r.status;return e};
+  try{j=JSON.parse(txt)}catch(e){throw bad('HTTP '+r.status+' '+txt.slice(0,100))}
+  if(!r.ok)throw bad((j.error&&j.error.message)||j.message||'HTTP '+r.status);
+  if(!j.choices&&j.error)throw bad((j.error&&j.error.message)||'接口返回了错误');
+  return j;
+}
+/* mt 一般不传：回复长度交给模型自己决定，只有被截断时才补一个上限重试 */
 async function callChat1(messages,mt,main,temp){
   const a0=S.settings.api,a2=S.settings.api2,a=(!main&&a2&&a2.key&&a2.model)?Object.assign({},a0,{url:a2.url,key:a2.key,model:a2.model}):a0;
   if(!a.key||!a.model)throw new Error('请先在 设置 → API 设置 里填好密钥和模型');
-  const r=await fetch(baseUrl(a.url,'chat/completions'),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.key},body:JSON.stringify({model:a.model,messages,temperature:temp!=null?temp:(+a.temp||0.9),max_tokens:mt||+a.maxTokens||1024})});
-  const txt=await r.text();let j;
-  try{j=JSON.parse(txt)}catch(e){throw new Error('HTTP '+r.status+' '+txt.slice(0,100))}
-  if(!r.ok)throw new Error((j.error&&j.error.message)||'HTTP '+r.status);
-  if(!j.choices&&j.error)throw new Error((j.error&&j.error.message)||'接口返回了错误');
+  const t0=a.temp==null||a.temp===''?0.9:+a.temp,body={model:a.model,messages,temperature:temp!=null?temp:t0};
+  if(mt)body.max_tokens=mt;
+  const fmt=a0.fmt||'auto',send=async()=>{
+    if(fmt==='stream')return chatPost(a,body,true);
+    try{return await chatPost(a,body,false)}
+    catch(e){if(fmt==='auto'&&(/stream|流式/i.test(e.message)||[408,504,524].includes(e.status)))return chatPost(a,body,true);throw e}
+  };
+  let j;
+  try{j=await send()}
+  catch(e){if(mt||!/max_tokens/i.test(e.message))throw e;body.max_tokens=8192;j=await send()}
   const ch=j.choices&&j.choices[0]||{},c=ch.message&&ch.message.content,fr=ch.finish_reason||ch.native_finish_reason||'';
   const raw=typeof c==='string'?c:Array.isArray(c)?c.map(x=>x&&x.text||'').join(''):String(c||'');
   return{raw,fr:String(fr),clean:raw.trim()?stripCot(raw):'',refusal:!!(ch.message&&ch.message.refusal)};
 }
 /* 空回复 / 被截断时自动重试：length → 加大 max_tokens；空内容 → 换个温度重来 */
 async function callChat(messages,mt,main){
-  let cap=mt||+(S.settings.api||{}).maxTokens||1024,res,last='';
+  let cap=0,res,last='';
   for(let k=0;k<3;k++){
-    res=await callChat1(messages,cap,main,k===2?Math.min(1.1,(+(S.settings.api||{}).temp||0.9)+0.15):null);
+    try{res=await callChat1(messages,cap,main,k===2?Math.min(1.1,(+(S.settings.api||{}).temp||0.9)+0.15):null)}
+    catch(e){if(last)return last;throw e}
     const ok=!!res.clean,cut=/length|max_tokens/i.test(res.fr);
     if(ok&&!cut)return res.clean;
-    if(cut&&cap<16000){cap=Math.min(16000,cap*2);if(ok)last=res.clean;continue}
+    if(cut&&!cap){cap=16000;if(ok)last=res.clean;continue}
     if(ok)return res.clean;
     if(/content_filter|safety|blocked|PROHIBITED/i.test(res.fr)||res.refusal)throw new Error('被接口的内容审核拦截了（finish_reason='+res.fr+'），这是接口那边拦的，换个模型或中转试试');
   }
@@ -1782,7 +1816,7 @@ async function reply(id){
       const sys=msgs[0];
       if(sys&&sys.role==='system')sys.content+='\n\n【重要】你已被用户拉黑。你仍然可以发消息，但用户可能看不到或不会回复。你的消息会带红色感叹号。用符合人设的方式表达被拉黑后的反应（可以委屈、试探、赌气、冷淡等），不要提“系统”“拉黑标记”等元信息。';
     }
-    let out=await callChat(msgs,offM?Math.max(+S.settings.api.maxTokens||1024,Math.round(((c0.offc||{}).wmax||(c0.offc||{}).words||300)*2.2)+900):undefined,true);
+    let out=await callChat(msgs,undefined,true);
     out=String(out).replace(/(^|\n)[ \t]*〔[^〕\n]{3,24}〕[ \t]*/g,'$1');
     await deliver(id,out,offM);
     if(f&&f.blocked){
@@ -2655,7 +2689,7 @@ Object.assign(A,{
 APPFN.settings=()=>({title:'设置',body:`<div class="card list">${[['api','API 设置','语言模型接口、密钥、模型','spark'],['api2','副 API','记忆总结、朋友圈、评论回复等用这个','spark'],['img','生图设置','OpenAI / NovelAI、正负面提示词','image'],['data','数据管理','备份、导入、清空','folder']].map(o=>`<button class="row" data-act="sset" data-id="${o[0]}"><span class="mi">${ic(o[3],19)}</span><div class="grow"><b>${o[1]}</b><small>${o[2]}</small></div>${ic('chev',16)}</button>`).join('')}</div><p class="note">所有数据只保存在这台设备的浏览器里。</p>`});
 const apiPage=()=>{
   const a=S.settings.api;
-  return{title:'API 设置',body:`<div class="card pad">${inp('接口地址','settings.api.url',{ph:'https://api.openai.com/v1',hint:'OpenAI 兼容格式，填到 /v1 即可'})}${inp('API 密钥','settings.api.key',{type:'password',ph:'sk-…'})}<div class="fld"><label class="l">模型</label><div style="display:flex;gap:8px"><input style="flex:1;min-width:0" data-bind="settings.api.model" value="${esc(a.model)}" placeholder="手动输入，或点右边选择" autocomplete="off"><button class="btn ghost sm" data-act="mdllist" style="flex:none">选择</button></div></div><div class="btns"><button class="btn ghost sm" data-act="fetchmodels">拉取模型列表</button><button class="btn ghost sm" data-act="testapi">测试连接</button><button class="btn ghost sm" data-act="apipsave">保存为预设</button></div>${apiPresetRows()}</div><div class="card pad">${inp('温度','settings.api.temp',{type:'number',attrs:'step="0.1" min="0" max="2"'})}${inp('最大回复长度','settings.api.maxTokens',{type:'number',attrs:'step="64" min="64"'})}</div>`};
+  return{title:'API 设置',body:`<div class="card pad">${inp('接口地址','settings.api.url',{ph:'https://api.openai.com/v1',hint:'OpenAI 兼容格式，填到 /v1 即可'})}${inp('API 密钥','settings.api.key',{type:'password',ph:'sk-…'})}<div class="fld"><label class="l">模型</label><div style="display:flex;gap:8px"><input style="flex:1;min-width:0" data-bind="settings.api.model" value="${esc(a.model)}" placeholder="手动输入，或点右边选择" autocomplete="off"><button class="btn ghost sm" data-act="mdllist" style="flex:none">选择</button></div></div><div class="btns"><button class="btn ghost sm" data-act="fetchmodels">拉取模型列表</button><button class="btn ghost sm" data-act="testapi">测试连接</button><button class="btn ghost sm" data-act="apipsave">保存为预设</button></div>${apiPresetRows()}</div><div class="card pad"><div class="fld"><label class="l">格式</label>${seg('apifmt',a.fmt||'auto',[['plain','非流式'],['stream','强制流式'],['auto','自适应']])}</div><div class="fld"><label class="l">温度<b class="tval">${a.temp==null||a.temp===''?0.9:+a.temp}</b></label><input type="range" class="trange" min="0" max="2" step="0.05" data-bind="settings.api.temp" value="${a.temp==null||a.temp===''?0.9:+a.temp}" oninput="this.parentNode.querySelector('.tval').textContent=+this.value"></div></div>`};
 };
 const NAI_SIZES=['832x1216','1024x1024','1216x832'],GPT_SIZES=['1024x1024','1024x1536','1536x1024','1792x1024','1024x1792','512x512'];
 const opts=(list,c)=>list.map(s=>`<option ${c===s?'selected':''}>${s}</option>`).join('');
@@ -2709,6 +2743,7 @@ Object.assign(A,{
       save();render();toast('已填入 NovelAI 常用模型（可手动改）');
     }
   },
+  apifmt:el=>{S.settings.api.fmt=el.dataset.v;save();render()},
   testapi:async()=>{
     try{toast('测试中…');const t=await callChat([{role:'user',content:'只回复两个字：连通'}],undefined,true);toast('连接成功：'+t.slice(0,20))}catch(e){toast('失败：'+e.message)}
   },
@@ -4977,8 +5012,8 @@ function apiPresetRows(){
 }
 Object.assign(A,{
   apipsave:()=>{const a=S.settings.api;if(!a.url&&!a.key&&!a.model)return toast('先填好接口再保存');D.apn={name:a.model||'我的接口'};openSheet(()=>`<h3>保存 API 预设</h3>${inp('预设名称','d.apn.name')}<div class="btns col"><button class="btn" data-act="apipok">保存</button><button class="btn ghost" data-act="close">取消</button></div>`)},
-  apipok:()=>{const a=S.settings.api,name=(D.apn.name||'').trim()||'未命名';if(!S.presets)S.presets={css:[],th:[],font:[]};const L=S.presets.api||(S.presets.api=[]);const o={id:uid(),name,url:a.url,key:a.key,model:a.model,temp:a.temp,maxTokens:a.maxTokens};const k=L.findIndex(x=>x.name===name);if(k>=0)L[k]=o;else L.push(o);save();closeSheet();render();toast('已保存预设')},
-  apipload:el=>{const p=((S.presets||{}).api||[])[+el.dataset.i];if(!p)return;const a=S.settings.api;a.url=p.url;a.key=p.key;a.model=p.model;if(p.temp!=null)a.temp=p.temp;if(p.maxTokens!=null)a.maxTokens=p.maxTokens;save();render();toast('已切换到「'+p.name+'」')},
+  apipok:()=>{const a=S.settings.api,name=(D.apn.name||'').trim()||'未命名';if(!S.presets)S.presets={css:[],th:[],font:[]};const L=S.presets.api||(S.presets.api=[]);const o={id:uid(),name,url:a.url,key:a.key,model:a.model,temp:a.temp,fmt:a.fmt||'auto'};const k=L.findIndex(x=>x.name===name);if(k>=0)L[k]=o;else L.push(o);save();closeSheet();render();toast('已保存预设')},
+  apipload:el=>{const p=((S.presets||{}).api||[])[+el.dataset.i];if(!p)return;const a=S.settings.api;a.url=p.url;a.key=p.key;a.model=p.model;if(p.temp!=null)a.temp=p.temp;if(p.fmt)a.fmt=p.fmt;save();render();toast('已切换到「'+p.name+'」')},
   apipdel:el=>ask('删除这个 API 预设？','删除',()=>{S.presets.api.splice(+el.dataset.i,1);save();closeSheet();render()},true)
 });
 
@@ -5606,7 +5641,7 @@ function foChars(ctx,list){const F=list||foCharPool();return F.length?`【熟人
 function foMatchChar(n){if(!n)return null;return foCharPool().find(f=>f.name===n||dnn(f)===n||dn(f)===n)||null}
 async function foAsk(sys,usr,mt,ids,once){let e;if(sys.length>250){const wb=wbPlain(ids||[],sys,ids&&ids.length?5000:3500);if(wb)sys=sys+'\n'+wb+'论坛里的帖子、评论、私信、网名和话题都要符合这个世界的设定（时代、地点、称呼、规则），不要出现和设定冲突的现代物件或说法。'}
   if(once){ /* 只调用一次接口，不自动重试，避免重复扣费 */
-    const r=await callChat1([{role:'system',content:sys},{role:'user',content:usr||'开始'}],mt||2800);
+    const r=await callChat1([{role:'system',content:sys},{role:'user',content:usr||'开始'}]);
     if(!r.clean)throw new Error((r.raw&&r.raw.trim()?'模型只返回了思考过程，没有正文':'接口没有返回内容')+(r.fr?'（finish_reason='+r.fr+'）':''));
     try{const o=parseJSONLoose(r.clean,'{');if(o&&o.msgs&&o.msgs.length)return o}catch(x){}
     throw new Error('模型没有按格式给出私信'+(r.fr?'（finish_reason='+r.fr+'）':'')+'，它回的是：'+r.clean.slice(0,120));
@@ -6072,7 +6107,7 @@ async function foPersona(f,d){
     const info=`网名：${d.name}\n性别：${d.gender||'自定'}\n年龄：${d.age||'自定（必须成年）'}\n外貌：${d.look||'自定'}\n签名：${d.bio||'无'}\n类型与说话风格：${d.style||d.type||'普通网友'}${msgs?'\n发过的私信：'+msgs:''}${ps?'\n发过的帖子：\n'+ps:''}`;
     let sys=`你在为一个聊天应用里的虚构角色写人设。角色是用户在论坛认识的网友，年龄必须是成年人。根据已知资料，把下面的模板逐项填完整，和资料保持一致，没有提到的合理编造，每项简洁具体。只输出填好的模板，不要解释，不要写任何性相关内容。\n\n${FO_TPL}`;
     const wb=wbPlain([],info,3000);if(wb)sys+='\n'+wb;
-    const r=await callChat1([{role:'system',content:sys},{role:'user',content:info}],6500); /* 只调用一次 */
+    const r=await callChat1([{role:'system',content:sys},{role:'user',content:info}]); /* 只调用一次 */
     const t=String(r.clean||'').replace(/```\w*/g,'').trim();
     if(t.length<200||!/基本信息|姓名/.test(t))throw new Error(t?t.slice(0,60):'接口没有返回内容');
     if(f.persona!==base)return; /* 用户已经自己改过了 */
